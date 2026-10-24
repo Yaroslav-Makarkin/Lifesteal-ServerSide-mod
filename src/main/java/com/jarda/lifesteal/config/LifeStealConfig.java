@@ -27,6 +27,9 @@ public class LifeStealConfig {
     public int killAttributionWindowSeconds = 10;
     public boolean debugLogging = false;
 
+    // Heart item
+    public String heartItem = "minecraft:heart_of_the_sea";
+
     // Phase 5
     public boolean loseHeartOnNonPlayerDeath = false;
 
@@ -100,6 +103,13 @@ public class LifeStealConfig {
             hasErrors = true;
         }
 
+        // Validace formátu heartItem (namespace:path)
+        if (heartItem == null || heartItem.isBlank() || !ITEM_ID_PATTERN.matcher(heartItem).matches()) {
+            LOGGER.warn("Neplatný formát heart_item: '{}' (musí být namespace:path), používám výchozí: minecraft:heart_of_the_sea", heartItem);
+            heartItem = "minecraft:heart_of_the_sea";
+            hasErrors = true;
+        }
+
         if (hasErrors) {
             save();
         }
@@ -123,5 +133,6 @@ public class LifeStealConfig {
     public int getHeartsLostPerDeath() { return heartsLostPerDeath; }
     public int getKillAttributionWindowSeconds() { return killAttributionWindowSeconds; }
     public boolean isDebugLogging() { return debugLogging; }
+    public String getHeartItem() { return heartItem; }
     public boolean isLoseHeartOnNonPlayerDeath() { return loseHeartOnNonPlayerDeath; }
 }

@@ -5,16 +5,26 @@ import com.jarda.lifesteal.combat.KillResolver;
 import com.jarda.lifesteal.config.LifeStealConfig;
 import com.jarda.lifesteal.command.LifeStealCommands;
 import com.jarda.lifesteal.data.PlayerDataManager;
+import com.jarda.lifesteal.item.HeartItemUtil;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,6 +42,14 @@ public class LifeSteal implements ModInitializer {
     @Override
     public void onInitialize() {
         LOGGER.info("LifeSteal SMP mod načten.");
+
+        // Registrace UseItemCallback pro srdce
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            if (!(player instanceof ServerPlayer serverPlayer)) {
+                return InteractionResult.PASS;
+            }
+            return HeartItemUtil.handleHeartUse(serverPlayer, hand, level);
+        });
 
         // Registrace příkazů
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> LifeStealCommands.register(dispatcher, context, selection));
@@ -103,6 +121,72 @@ public class LifeSteal implements ModInitializer {
                             victim.getName().getString(), k, reason);
                     } else {
                         LOGGER.info("Hráč {} zemřel, zodpovědný: bez hráče", victim.getName().getString());
+                    }
+                }
+
+                // Získáme data oběti
+                PlayerDataManager.PlayerData victimData = playerDataManager.get(victim.getUUID());
+                if (victimData == null) {
+                    DamageTracker.clearRecord(victim);
+                    return;
+                }
+
+                int heartsLostPerDeath = config.getHeartsLostPerDeath();
+                int minHearts = config.getMinHearts();
+                int currentHearts = victimData.hearts;
+
+                // Smrt je vždy录制 죽음
+                playerDataManager.recordDeath(victim.getUUID());
+
+                boolean hasKiller = killer.isPresent();
+                
+                if (hasKiller) {
+                    UUID killerUuid = killer.get();
+                    // Získáme data vraha
+                    PlayerDataManager.PlayerData killerData = playerDataManager.get(killerUuid);
+                    if (killerData == null) {
+                        DamageTracker.clearRecord(victim);
+                        return;
+                    }
+
+                    // Oběť ztrácí srdce
+                    int newVictimHearts = Math.max(minHearts, currentHearts - heartsLostPerDeath);
+                    int actualLoss = currentHearts - newVictimHearts;
+                    
+                    if (actualLoss > 0) {
+                        playerDataManager.setHearts(victim.getUUID(), newVictimHearts);
+                        victimData.hearts = newVictimHearts;
+                        
+                        // vrah dostane srdce
+                        int heartsGainedPerKill = config.getHeartsGainedPerKill();
+                        if (heartsGainedPerKill > 0 && killerData.hearts < config.getMaxHearts()) {
+                            ServerPlayer killerPlayer = serverInstance.getPlayerList().getPlayer(killerUuid);
+                            if (killerPlayer != null) {
+                                // Vytvoříme srdce a dáme vrahovi
+                                ItemStack heartStack = HeartItemUtil.createHeart(config, 1);
+                                // Zkusíme přidat do inventáře
+                                if (!killerPlayer.getInventory().add(heartStack)) {
+                                    // Pokud je inventář plný, dropneme u nohou
+                                    killerPlayer.drop(heartStack, false, Prediction.SERVER_ONLY);
+                                }
+                            }
+                        }
+                        
+                        // Inkrementujeme kills
+                        playerDataManager.recordKill(killerUuid);
+                    }
+                    // Pokud byla oběť už na minHearts, nic se nestane (žádná ztráta, žádný item, žádný ban)
+                } else {
+                    // Žádný vrah - loseHeartOnNonPlayerDeath
+                    if (config.isLoseHeartOnNonPlayerDeath()) {
+                        int newVictimHearts = Math.max(minHearts, currentHearts - heartsLostPerDeath);
+                        int actualLoss = currentHearts - newVictimHearts;
+                        
+                        if (actualLoss > 0) {
+                            playerDataManager.setHearts(victim.getUUID(), newVictimHearts);
+                            victimData.hearts = newVictimHearts;
+                        }
+                        // Nikdo nedostane srdce
                     }
                 }
 

@@ -17,6 +17,7 @@ Vanilla clients must be able to join with no mod and no required resource pack.
 5. Ask before deleting files or changing the project structure.
 6. Make one change at a time. If the build fails, diagnose and fix it yourself; do not paste whole stack traces back.
 7. If you notice you are repeating the same thought or the same attempt, STOP immediately and tell me what you tried and what failed. Maximum 3 attempts for any single problem; after that keep the current working code and ask me.
+8. Never write that something is complete or implemented unless you can point to the exact file and line that implements it. Notes and earlier summaries are not evidence; only the code is. If you cannot point to it, write NOT IMPLEMENTED.
 
 ## Versions and API
 Minecraft 26.3 is newer than your training data. Never guess an API from memory.
