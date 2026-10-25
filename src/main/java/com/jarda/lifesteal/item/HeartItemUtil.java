@@ -154,7 +154,7 @@ public class HeartItemUtil {
 
         // Kontrola zda hráč už nemá maximum
         if (currentHearts >= maxHearts) {
-            player.sendSystemMessage(Component.translatable("message.lifesteal.heart.max_reached", maxHearts).withStyle(net.minecraft.ChatFormatting.RED));
+            player.sendSystemMessage(Component.literal("§cJiž máš maximum srdcí (" + maxHearts + ")!").withStyle(net.minecraft.ChatFormatting.RED));
             return InteractionResult.FAIL; // Neconsumuje, ale zabrání dalším akcím (např. umístění bloku)
         }
 
@@ -169,7 +169,7 @@ public class HeartItemUtil {
             dataManager.setHearts(player.getUUID(), newHearts);
             dataManager.applyMaxHealth(player);
             
-            player.sendSystemMessage(Component.translatable("message.lifesteal.heart.consumed", actualGain, newHearts).withStyle(net.minecraft.ChatFormatting.GREEN));
+            player.sendSystemMessage(Component.literal("§aPřidáno " + actualGain + " srdce. Celkem: " + newHearts).withStyle(net.minecraft.ChatFormatting.GREEN));
             
             // Zvuk konzumace
             player.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);

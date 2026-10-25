@@ -69,8 +69,11 @@ public class LifeSteal implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayer player = handler.getPlayer();
             if (playerDataManager != null) {
+                // Prvně připojený hráč dostane záznam se startovními srdci
+                playerDataManager.getOrCreate(player.getUUID(), player.getName().getString());
                 playerDataManager.updateLastKnownName(player.getUUID(), player.getName().getString());
                 playerDataManager.applyMaxHealth(player);
+                playerDataManager.save();
             }
         });
 
@@ -135,7 +138,7 @@ public class LifeSteal implements ModInitializer {
                 int minHearts = config.getMinHearts();
                 int currentHearts = victimData.hearts;
 
-                // Smrt je vždy录制 죽음
+                // Smrt se zaznamená vždy
                 playerDataManager.recordDeath(victim.getUUID());
 
                 boolean hasKiller = killer.isPresent();
@@ -156,10 +159,11 @@ public class LifeSteal implements ModInitializer {
                     if (actualLoss > 0) {
                         playerDataManager.setHearts(victim.getUUID(), newVictimHearts);
                         victimData.hearts = newVictimHearts;
+                        playerDataManager.applyMaxHealth(victim);
                         
                         // vrah dostane srdce
                         int heartsGainedPerKill = config.getHeartsGainedPerKill();
-                        if (heartsGainedPerKill > 0 && killerData.hearts < config.getMaxHearts()) {
+                        if (heartsGainedPerKill > 0) {
                             ServerPlayer killerPlayer = serverInstance.getPlayerList().getPlayer(killerUuid);
                             if (killerPlayer != null) {
                                 // Vytvoříme srdce a dáme vrahovi
@@ -185,6 +189,7 @@ public class LifeSteal implements ModInitializer {
                         if (actualLoss > 0) {
                             playerDataManager.setHearts(victim.getUUID(), newVictimHearts);
                             victimData.hearts = newVictimHearts;
+                            playerDataManager.applyMaxHealth(victim);
                         }
                         // Nikdo nedostane srdce
                     }

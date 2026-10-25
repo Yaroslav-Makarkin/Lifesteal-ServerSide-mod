@@ -33,6 +33,13 @@ public class LifeStealConfig {
     // Phase 5
     public boolean loseHeartOnNonPlayerDeath = false;
 
+    // Phase R12 - Shop a Kit
+    public int shopStoneAmount = 64;
+    public int shopStonePrice = 1;
+    public int shopDirtAmount = 64;
+    public int shopDirtPrice = 1;
+    public int kitPrice = 5;
+
     private transient Path configPath;
 
     private LifeStealConfig() {}
@@ -113,6 +120,45 @@ public class LifeStealConfig {
         if (hasErrors) {
             save();
         }
+        validateShopAndKit();
+    }
+
+    private void validateShopAndKit() {
+        boolean hasErrors = false;
+
+        if (shopStoneAmount < 1 || shopStoneAmount > 64) {
+            LOGGER.warn("Neplatná hodnota shop_stone_amount: {} (musí být 1-64), používám výchozí: {}", shopStoneAmount, 64);
+            shopStoneAmount = 64;
+            hasErrors = true;
+        }
+
+        if (shopStonePrice < 0) {
+            LOGGER.warn("Neplatná hodnota shop_stone_price: {} (musí být >= 0), používám výchozí: {}", shopStonePrice, 1);
+            shopStonePrice = 1;
+            hasErrors = true;
+        }
+
+        if (shopDirtAmount < 1 || shopDirtAmount > 64) {
+            LOGGER.warn("Neplatná hodnota shop_dirt_amount: {} (musí být 1-64), používám výchozí: {}", shopDirtAmount, 64);
+            shopDirtAmount = 64;
+            hasErrors = true;
+        }
+
+        if (shopDirtPrice < 0) {
+            LOGGER.warn("Neplatná hodnota shop_dirt_price: {} (musí být >= 0), používám výchozí: {}", shopDirtPrice, 1);
+            shopDirtPrice = 1;
+            hasErrors = true;
+        }
+
+        if (kitPrice < 0) {
+            LOGGER.warn("Neplatná hodnota kit_price: {} (musí být >= 0), používám výchozí: {}", kitPrice, 5);
+            kitPrice = 5;
+            hasErrors = true;
+        }
+
+        if (hasErrors) {
+            save();
+        }
     }
 
     public void save() {
@@ -135,4 +181,9 @@ public class LifeStealConfig {
     public boolean isDebugLogging() { return debugLogging; }
     public String getHeartItem() { return heartItem; }
     public boolean isLoseHeartOnNonPlayerDeath() { return loseHeartOnNonPlayerDeath; }
+    public int getShopStoneAmount() { return shopStoneAmount; }
+    public int getShopStonePrice() { return shopStonePrice; }
+    public int getShopDirtAmount() { return shopDirtAmount; }
+    public int getShopDirtPrice() { return shopDirtPrice; }
+    public int getKitPrice() { return kitPrice; }
 }

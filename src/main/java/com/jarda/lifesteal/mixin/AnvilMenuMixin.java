@@ -16,7 +16,7 @@ public abstract class AnvilMenuMixin {
         // Check slot 0 (left input)
         net.minecraft.world.item.ItemStack left = anvil.getSlot(0).getItem();
         if (com.jarda.lifesteal.menu.KitFactory.isKitItem(left)) {
-            anvil.setItem(0, 2, net.minecraft.world.item.ItemStack.EMPTY);
+            anvil.getSlot(2).set(net.minecraft.world.item.ItemStack.EMPTY); // vyprázdní výsledný slot, ne vstupní
             anvil.broadcastChanges();
             return;
         }
@@ -24,7 +24,7 @@ public abstract class AnvilMenuMixin {
         // Check slot 1 (right input)
         net.minecraft.world.item.ItemStack right = anvil.getSlot(1).getItem();
         if (com.jarda.lifesteal.menu.KitFactory.isKitItem(right)) {
-            anvil.setItem(0, 2, net.minecraft.world.item.ItemStack.EMPTY);
+            anvil.getSlot(2).set(net.minecraft.world.item.ItemStack.EMPTY); // vyprázdní výsledný slot, ne vstupní
             anvil.broadcastChanges();
             return;
         }

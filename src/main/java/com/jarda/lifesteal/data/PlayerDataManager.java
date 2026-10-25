@@ -71,6 +71,8 @@ public void load(MinecraftServer server) {
             }
 
             String json = GSON.toJson(toSave);
+            // Složka lifesteal ve světě ještě nemusí existovat
+            Files.createDirectories(dataPath.getParent());
             Path tempPath = dataPath.resolveSibling(dataPath.getFileName() + ".tmp");
             Files.writeString(tempPath, json);
             Files.move(tempPath, dataPath, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
