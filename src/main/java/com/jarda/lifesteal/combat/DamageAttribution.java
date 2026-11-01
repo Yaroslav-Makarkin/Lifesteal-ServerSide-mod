@@ -1,0 +1,132 @@
+package com.jarda.lifesteal.combat;
+
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Čistá logika pro sledování posledního útočníka bez závislosti na Minecraft třídách.
+ * Slouží pro unit testy.
+ */
+public final class DamageAttribution {
+
+    private static final class Record {
+        final UUID attacker;
+        final long tick;
+
+        Record(UUID attacker, long tick) {
+            this.attacker = attacker;
+            this.tick = tick;
+        }
+    }
+
+    private static final ConcurrentHashMap<UUID, Record> records = new ConcurrentHashMap<>();
+
+    private DamageAttribution() {}
+
+    /**
+     * Typ útoku pro identifikaci zdroje škody.
+     */
+    public enum DamageSourceType {
+        DIRECT_PLAYER,
+        PROJECTILE_ARROW,
+        PROJECTILE_TRIDENT,
+        EXPLOSION_TNT,
+        EXPLOSION_PLAYER,
+        OTHER
+    }
+
+    /**
+     * Kontext škody pro čistou logiku.
+     */
+    public record DamageContext(
+            UUID victimUuid,
+            DamageSourceType sourceType,
+            UUID directAttacker,      // causing entity (player for melee)
+            UUID projectileOwner,     // owner of arrow/trident
+            UUID explosionOwner,      // owner of TNT
+            UUID otherPlayerAttacker  // for explosion caused by player
+    ) {}
+
+    /**
+     * Aktualizuje záznam o útoku, pokud útočník je hráč a není to oběť sama sebe.
+     *
+     * @param ctx kontext škody
+     * @param currentTick aktuální server tick
+     */
+    public static void recordDamage(DamageContext ctx, long currentTick) {
+        UUID attackerUuid = resolveAttacker(ctx);
+
+        if (attackerUuid == null || attackerUuid.equals(ctx.victimUuid())) {
+            return; // Žádný hráč, nebo sebevražděná škoda
+        }
+
+        records.put(ctx.victimUuid(), new Record(attackerUuid, currentTick));
+    }
+
+    /**
+     * Získá UUID posledního útočníka, pokud je stále v časovém okně.
+     *
+     * @param victimUuid UUID oběti
+     * @param currentTick aktuální server tick
+     * @param windowTicks velikost okna v tickách
+     * @return Optional s UUID útočníka, nebo empty
+     */
+    public static Optional<UUID> getLastAttacker(UUID victimUuid, long currentTick, long windowTicks) {
+        Record record = records.get(victimUuid);
+        if (record == null) {
+            return Optional.empty();
+        }
+
+        if (currentTick - record.tick > windowTicks) {
+            records.remove(victimUuid);
+            return Optional.empty();
+        }
+
+        return Optional.of(record.attacker);
+    }
+
+    /**
+     * Smaže záznam oběti po smrti.
+     */
+    public static void clearRecord(UUID victimUuid) {
+        records.remove(victimUuid);
+    }
+
+    /**
+     * Určuje hráče odpovědného za škodu podle pravidel 1-3.
+     * Vrací UUID hráče nebo null.
+     */
+    private static UUID resolveAttacker(DamageContext ctx) {
+        // Pravidlo 1: Přímý melee - causing entity
+        if (ctx.sourceType() == DamageSourceType.DIRECT_PLAYER && ctx.directAttacker() != null) {
+            return ctx.directAttacker();
+        }
+
+        // Pravidlo 2: Projektil - střelec (owner)
+        if ((ctx.sourceType() == DamageSourceType.PROJECTILE_ARROW
+                || ctx.sourceType() == DamageSourceType.PROJECTILE_TRIDENT)
+                && ctx.projectileOwner() != null) {
+            return ctx.projectileOwner();
+        }
+
+        // Pravidlo 3: Exploze - TNT vlastník
+        if (ctx.sourceType() == DamageSourceType.EXPLOSION_TNT && ctx.explosionOwner() != null) {
+            return ctx.explosionOwner();
+        }
+
+        // Ostatní exploze: causing entity (pokud je hráč)
+        if (ctx.sourceType() == DamageSourceType.EXPLOSION_PLAYER && ctx.otherPlayerAttacker() != null) {
+            return ctx.otherPlayerAttacker();
+        }
+
+        return null;
+    }
+
+    /**
+     * Vymaže všechny záznamy (pro testy).
+     */
+    static void clearAllRecords() {
+        records.clear();
+    }
+}

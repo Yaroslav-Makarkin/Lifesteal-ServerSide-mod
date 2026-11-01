@@ -8,8 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Řeší, kdo je zodpovědný za smrt hráče podle pravidel 1-6.
- * Čistá funkce bez vedlejších účinků.
+ * Adapter pro Minecraft - převádí Minecraft DamageSource na čistou logiku KillAttribution.
  */
 public class KillResolver {
 
@@ -23,31 +22,60 @@ public class KillResolver {
      * @return Optional s UUID vraha, nebo empty pokud není hráč
      */
     public static Optional<UUID> resolve(ServerPlayer victim, DamageSource source, long currentTick, Optional<UUID> lastAttacker) {
-        // Pravidlo 1: Přímá smrt (melee)
-        UUID direct = getPlayerUuid(source.getEntity());
-        if (direct != null && !direct.equals(victim.getUUID())) {
-            return Optional.of(direct);
+        KillAttribution.AttackContext ctx = buildContext(victim, source, lastAttacker);
+        return KillAttribution.resolve(ctx);
+    }
+
+    private static KillAttribution.AttackContext buildContext(ServerPlayer victim, DamageSource source, Optional<UUID> lastAttacker) {
+        UUID victimUuid = victim.getUUID();
+        UUID directAttacker = getPlayerUuid(source.getEntity());
+        UUID projectileOwner = getProjectileOwner(source);
+        UUID explosionOwner = getExplosionOwner(source);
+        boolean lastAttackerInWindow = lastAttacker.isPresent();
+
+        KillAttribution.AttackType type = determineAttackType(source);
+
+        return new KillAttribution.AttackContext(
+                type,
+                victimUuid,
+                directAttacker,
+                projectileOwner,
+                explosionOwner,
+                lastAttacker.orElse(null),
+                lastAttackerInWindow
+        );
+    }
+
+    private static KillAttribution.AttackType determineAttackType(DamageSource source) {
+        net.minecraft.world.entity.Entity direct = source.getDirectEntity();
+        net.minecraft.world.entity.Entity causing = source.getEntity();
+
+        // Kontrola přímého melee: direct entity JE hráč (melee útok)
+        if (direct instanceof net.minecraft.world.entity.player.Player) {
+            return KillAttribution.AttackType.DIRECT_MELEE;
         }
 
-        // Pravidlo 2: Projektily
-        UUID projectile = getProjectileOwner(source);
-        if (projectile != null && !projectile.equals(victim.getUUID())) {
-            return Optional.of(projectile);
+        // Kontrola projektilů
+        if (direct != null) {
+            String directType = direct.getType().getDescriptionId();
+            if (directType.contains("arrow") || directType.contains("spectral_arrow")) {
+                return KillAttribution.AttackType.PROJECTILE_ARROW;
+            }
+            if (directType.contains("trident")) {
+                return KillAttribution.AttackType.PROJECTILE_TRIDENT;
+            }
         }
 
-        // Pravidlo 3: Exploze
-        UUID explosion = getExplosionOwner(source);
-        if (explosion != null && !explosion.equals(victim.getUUID())) {
-            return Optional.of(explosion);
+        // Kontrola exploze
+        if (direct instanceof net.minecraft.world.entity.item.PrimedTnt) {
+            return KillAttribution.AttackType.EXPLOSION_TNT;
+        }
+        // Ostatní exploze způsobené hráčem (causing = hráč, direct ≠ hráč)
+        if (causing instanceof net.minecraft.world.entity.player.Player) {
+            return KillAttribution.AttackType.EXPLOSION_OTHER;
         }
 
-        // Pravidlo 4: Nepřímá smrt - poslední útočník v časovém okně
-        if (lastAttacker.isPresent() && !lastAttacker.get().equals(victim.getUUID())) {
-            return lastAttacker;
-        }
-
-        // Pravidlo 5 & 6: Žádný hráč nebo sebevražděná
-        return Optional.empty();
+        return KillAttribution.AttackType.NONE;
     }
 
     private static UUID getPlayerUuid(net.minecraft.world.entity.Entity entity) {
@@ -61,15 +89,13 @@ public class KillResolver {
         net.minecraft.world.entity.Entity direct = source.getDirectEntity();
         if (direct != null) {
             String directType = direct.getType().getDescriptionId();
-            // Kontrola šípů
             if (directType.contains("arrow") || directType.contains("spectral_arrow")) {
                 net.minecraft.world.entity.Entity owner = getArrowOwner(direct);
                 if (owner instanceof net.minecraft.world.entity.player.Player player) {
                     return player.getUUID();
                 }
             }
-            // Kontrola tridentu
-            if (direct.getType().getDescriptionId().contains("trident")) {
+            if (directType.contains("trident")) {
                 net.minecraft.world.entity.Entity owner = getTridentOwner(direct);
                 if (owner instanceof net.minecraft.world.entity.player.Player player) {
                     return player.getUUID();

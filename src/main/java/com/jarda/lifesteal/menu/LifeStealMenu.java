@@ -420,12 +420,19 @@ public class LifeStealMenu extends LockedGuiMenu {
 
     private boolean hasFreeInventorySpace(int neededSlots) {
         int free = 0;
+        // Hlavní inventář (0-35)
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             if (player.getInventory().getItem(i).isEmpty()) {
                 free++;
             }
         }
-        // Offhand slot
+        // Zbrojní sloty (36-39: boty, nohavice, plášť, helma)
+        for (int i = 36; i < 40; i++) {
+            if (player.getInventory().getItem(i).isEmpty()) {
+                free++;
+            }
+        }
+        // Offhand slot (40)
         if (player.getOffhandItem().isEmpty()) {
             free++;
         }

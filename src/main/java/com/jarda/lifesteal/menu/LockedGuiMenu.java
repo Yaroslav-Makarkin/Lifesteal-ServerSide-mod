@@ -3,6 +3,7 @@ package com.jarda.lifesteal.menu;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.SimpleContainer;
@@ -12,6 +13,7 @@ import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.function.Consumer;
 
@@ -81,6 +83,34 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
         return ItemStack.EMPTY;
     }
 
+    @Override
+    public void clicked(int slotIndex, int buttonNum, ContainerInput containerInput, Player player) {
+        // Allow left-click (PICKUP, button 0) on button slots (slots with callback) in the GUI container
+        // Block all other interactions (shift-click, drag, number keys, Q, double-click, right-click, etc.)
+        // Also block all interactions in player inventory slots
+        
+        int containerSize = this.container.getContainerSize();
+        
+        // Only allow left-click on GUI slots that have a callback
+        if (clickCallback != null 
+                && slotIndex >= 0 
+                && slotIndex < containerSize 
+                && containerInput == ContainerInput.PICKUP 
+                && buttonNum == 0) {
+            
+            // Create a synthetic ClickContext for the callback
+            ClickContext context = new ClickContext(slotIndex, net.minecraft.world.inventory.ClickAction.PRIMARY, this);
+            clickCallback.accept(context);
+            
+            // Resync client to prevent visual desync
+            this.refreshAll();
+            return;
+        }
+        
+        // Block all other clicks by not calling super.clicked()
+        // This prevents: shift-click, drag, number key swap, Q drop, double-click, right-click, etc.
+    }
+
     /**
      * Nastaví item na daný slot a posílá aktualizaci klientovi.
      */
@@ -144,9 +174,9 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
         public net.minecraft.world.inventory.ClickAction getAction() { return action; }
         public LockedGuiMenu getMenu() { return menu; }
         
-        public boolean isLeftClick() { return "PICKUP".equals(action.name()); }
-        public boolean isRightClick() { return "QUICK_MOVE".equals(action.name()) || "SECONDARY".equals(action.name()); }
-        public boolean isShiftClick() { return "QUICK_MOVE".equals(action.name()); }
+        public boolean isLeftClick() { return net.minecraft.world.inventory.ClickAction.PRIMARY == action; }
+        public boolean isRightClick() { return net.minecraft.world.inventory.ClickAction.SECONDARY == action; }
+        public boolean isShiftClick() { return false; } // QUICK_MOVE is handled separately and blocked
     }
 
     /**

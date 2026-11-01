@@ -9,19 +9,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.item.PrimedTnt;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Třída pro ukládání posledního útočníka pro každého hráče.
- * Používá se pro pravidlo 4 (nepřímá smrt).
+ * Adapter pro Minecraft - převádí Minecraft DamageSource na čistou logiku DamageAttribution.
  */
 public class DamageTracker {
-    private static final Map<UUID, DamageRecord> records = new ConcurrentHashMap<>();
-
-    private record DamageRecord(UUID attacker, long tick) {}
 
     /**
      * Aktualizuje záznam o útoku, pokud útočník je hráč a není to oběť sama sebe.
@@ -32,15 +26,8 @@ public class DamageTracker {
             return;
         }
 
-        UUID victimUuid = victimPlayer.getUUID();
-        UUID attackerUuid = resolveAttacker(source);
-
-        if (attackerUuid == null || attackerUuid.equals(victimUuid)) {
-            return; // Žádný hráč, nebo sebevražděná škoda
-        }
-
-        long currentTick = server.getTickCount();
-        records.put(victimUuid, new DamageRecord(attackerUuid, currentTick));
+        DamageAttribution.DamageContext ctx = buildContext(victimPlayer, source);
+        DamageAttribution.recordDamage(ctx, server.getTickCount());
     }
 
     /**
@@ -53,18 +40,8 @@ public class DamageTracker {
         }
 
         UUID victimUuid = victim.getUUID();
-        DamageRecord record = records.get(victimUuid);
-        if (record == null) {
-            return Optional.empty();
-        }
-
         long windowTicks = config.getKillAttributionWindowSeconds() * 20L;
-        if (currentTick - record.tick() > windowTicks) {
-            records.remove(victimUuid);
-            return Optional.empty();
-        }
-
-        return Optional.of(record.attacker());
+        return DamageAttribution.getLastAttacker(victimUuid, currentTick, windowTicks);
     }
 
     /**
@@ -72,59 +49,108 @@ public class DamageTracker {
      */
     public static void clearRecord(LivingEntity victim) {
         if (victim instanceof ServerPlayer) {
-            records.remove(victim.getUUID());
+            DamageAttribution.clearRecord(victim.getUUID());
         }
     }
 
-    /**
-     * Určuje hráče odpovědného za škodu podle pravidel 1-3.
-     * Vrací UUID hráče nebo null.
-     */
-    private static UUID resolveAttacker(DamageSource source) {
-        // Pravidlo 1: Přímá smrt (melee) - causing entity
+    private static DamageAttribution.DamageContext buildContext(ServerPlayer victim, DamageSource source) {
+        UUID victimUuid = victim.getUUID();
+        DamageAttribution.DamageSourceType sourceType = determineSourceType(source);
+        UUID directAttacker = getPlayerUuid(source.getEntity());
+        UUID projectileOwner = getProjectileOwner(source);
+        UUID explosionOwner = getExplosionOwner(source);
+        UUID otherPlayerAttacker = getOtherPlayerAttacker(source);
+
+        return new DamageAttribution.DamageContext(
+                victimUuid,
+                sourceType,
+                directAttacker,
+                projectileOwner,
+                explosionOwner,
+                otherPlayerAttacker
+        );
+    }
+
+    private static DamageAttribution.DamageSourceType determineSourceType(DamageSource source) {
+        net.minecraft.world.entity.Entity direct = source.getDirectEntity();
         net.minecraft.world.entity.Entity causing = source.getEntity();
-        if (causing instanceof net.minecraft.world.entity.player.Player player) {
-            return player.getUUID();
+
+        // Přímý melee hráč
+        if (causing instanceof net.minecraft.world.entity.player.Player) {
+            // Pokud je direct entity také hráč, je to melee
+            if (direct instanceof net.minecraft.world.entity.player.Player) {
+                return DamageAttribution.DamageSourceType.DIRECT_PLAYER;
+            }
+            // Jinak je to exploze způsobená hráčem
+            return DamageAttribution.DamageSourceType.EXPLOSION_PLAYER;
         }
 
-        // Pravidlo 2: Projektil - střelec (owner)
-        net.minecraft.world.entity.Entity direct = source.getDirectEntity();
+        // Projektil
         if (direct != null) {
             String directType = direct.getType().getDescriptionId();
-            // Kontrola šípů pomocí entity typu
             if (directType.contains("arrow") || directType.contains("spectral_arrow")) {
-                net.minecraft.world.entity.Entity owner = getArrowOwner(direct);
-                if (owner instanceof net.minecraft.world.entity.player.Player player) {
-                    return player.getUUID();
-                }
+                return DamageAttribution.DamageSourceType.PROJECTILE_ARROW;
             }
-            // Kontrola tridentu
             if (directType.contains("trident")) {
-                net.minecraft.world.entity.Entity owner = getTridentOwner(direct);
-                if (owner instanceof net.minecraft.world.entity.player.Player player) {
-                    return player.getUUID();
-                }
+                return DamageAttribution.DamageSourceType.PROJECTILE_TRIDENT;
             }
         }
 
-        // Pravidlo 3: Exploze - TNT vlastník
-        net.minecraft.world.entity.Entity direct2 = source.getDirectEntity();
-        if (direct2 instanceof net.minecraft.world.entity.item.PrimedTnt tnt) {
-            net.minecraft.world.entity.Entity owner = getTntOwner(tnt);
-            if (owner instanceof net.minecraft.world.entity.player.Player player) {
-                return player.getUUID();
-            }
+        // TNT
+        if (direct instanceof PrimedTnt) {
+            return DamageAttribution.DamageSourceType.EXPLOSION_TNT;
         }
 
-        // Ostatní exploze: causing entity (pokud je hráč)
-        if (causing instanceof net.minecraft.world.entity.player.Player player) {
+        return DamageAttribution.DamageSourceType.OTHER;
+    }
+
+    private static UUID getPlayerUuid(Entity entity) {
+        if (entity instanceof Player player) {
             return player.getUUID();
         }
-
         return null;
     }
 
-    // Pomocné metody pro získání ownerů bez instanceof na třídách, které nejsou v mapování
+    private static UUID getProjectileOwner(DamageSource source) {
+        net.minecraft.world.entity.Entity direct = source.getDirectEntity();
+        if (direct != null) {
+            String directType = direct.getType().getDescriptionId();
+            if (directType.contains("arrow") || directType.contains("spectral_arrow")) {
+                net.minecraft.world.entity.Entity owner = getArrowOwner(direct);
+                if (owner instanceof Player player) {
+                    return player.getUUID();
+                }
+            }
+            if (directType.contains("trident")) {
+                net.minecraft.world.entity.Entity owner = getTridentOwner(direct);
+                if (owner instanceof Player player) {
+                    return player.getUUID();
+                }
+            }
+        }
+        return null;
+    }
+
+    private static UUID getExplosionOwner(DamageSource source) {
+        net.minecraft.world.entity.Entity direct = source.getDirectEntity();
+
+        if (direct instanceof PrimedTnt tnt) {
+            net.minecraft.world.entity.Entity owner = getTntOwner(tnt);
+            if (owner instanceof Player player) {
+                return player.getUUID();
+            }
+        }
+        return null;
+    }
+
+    private static UUID getOtherPlayerAttacker(DamageSource source) {
+        net.minecraft.world.entity.Entity causing = source.getEntity();
+        if (causing instanceof Player player) {
+            return player.getUUID();
+        }
+        return null;
+    }
+
     private static net.minecraft.world.entity.Entity getArrowOwner(net.minecraft.world.entity.Entity entity) {
         try {
             return (net.minecraft.world.entity.Entity) entity.getClass().getMethod("getOwner").invoke(entity);
@@ -141,7 +167,7 @@ public class DamageTracker {
         }
     }
 
-    private static net.minecraft.world.entity.Entity getTntOwner(net.minecraft.world.entity.item.PrimedTnt tnt) {
+    private static net.minecraft.world.entity.Entity getTntOwner(PrimedTnt tnt) {
         try {
             return (net.minecraft.world.entity.Entity) tnt.getClass().getMethod("getOwner").invoke(tnt);
         } catch (Exception e) {

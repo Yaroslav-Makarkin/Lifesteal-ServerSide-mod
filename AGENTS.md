@@ -38,3 +38,11 @@ Before using any Minecraft or Fabric class or method, verify its exact signature
 Do not change Gradle plugin IDs or config you do not recognise (for example fabric-loom-remap) until you have searched the exact string.
 Java: Minecraft 26.3 needs Java 25+. Compile with options.release = 25.
 
+10. Compile gate, API notes, skills.
+   a. After every .java edit the compile gate appends the compile result to the tool output. Fix every error before you touch another file.
+   b. Before you use any Minecraft or Fabric class, method or constant that is not already used in this project, find its declaration in the sources (path in API-NOTES.md) and read the signature. Never use an import, a name or an argument order from memory.
+   c. After you verify something new, append one line to API-NOTES.md.
+   d. Pure logic (payment, kill attribution, clamping) lives in classes without Minecraft imports and has JUnit tests. Run .\gradlew.bat test before /verify.
+   e. One requirement or one file per step. Build between steps.
+   f. If the mcdev MCP is available: call mc_set_version once per session, then use mc_get_class and mc_get_method to read a declaration before you use it.
+   g. Before you report anything as done follow the verification-before-completion skill. When something fails follow the systematic-debugging skill.
