@@ -76,8 +76,21 @@ public void load(MinecraftServer server) {
                 }
             }
         } catch (IOException | JsonParseException e) {
-            LOGGER.warn("Nepodařilo se načíst hráčská data: {}", e.getMessage());
+            try {
+                Path backupPath = preserveCorruptData(dataPath);
+                LOGGER.warn("Nepodařilo se načíst hráčská data; původní soubor je zachován v '{}': {}",
+                        backupPath, e.getMessage());
+            } catch (IOException backupError) {
+                LOGGER.error("Nepodařilo se zachovat původní hráčská data", backupError);
+                throw new IllegalStateException("Nelze bezpečně obnovit hráčská data", backupError);
+            }
         }
+    }
+
+    static Path preserveCorruptData(Path dataPath) throws IOException {
+        Path backupPath = dataPath.resolveSibling(dataPath.getFileName() + ".corrupt-" + System.nanoTime());
+        Files.copy(dataPath, backupPath);
+        return backupPath;
     }
 
     public void save() {
