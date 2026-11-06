@@ -4,6 +4,7 @@ import com.jarda.lifesteal.LifeSteal;
 import com.jarda.lifesteal.config.LifeStealConfig;
 import com.jarda.lifesteal.combat.HeartMath;
 import com.jarda.lifesteal.data.PlayerDataManager;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -50,10 +51,10 @@ public class HeartItemUtil {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         
         // CUSTOM_NAME: "Srdce" (barevné)
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal("§dSrdce"));
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Srdce").withStyle(ChatFormatting.LIGHT_PURPLE));
         
         // LORE: jeden český řádek
-        ItemLore lore = new ItemLore(List.of(Component.literal("§7Přidá 1 srdce při použití")));
+        ItemLore lore = new ItemLore(List.of(Component.literal("Zvýší tvé maximum zdraví při použití").withStyle(ChatFormatting.GRAY)));
         stack.set(DataComponents.LORE, lore);
         
         return stack;
@@ -155,7 +156,7 @@ public class HeartItemUtil {
 
         // Kontrola zda hráč už nemá maximum
         if (currentHearts >= maxHearts) {
-            player.sendSystemMessage(Component.literal("§cJiž máš maximum srdcí (" + maxHearts + ")!").withStyle(net.minecraft.ChatFormatting.RED));
+            player.sendSystemMessage(Component.literal("Již máš maximum srdcí (" + maxHearts + ")!").withStyle(ChatFormatting.RED));
             return InteractionResult.FAIL; // Neconsumuje, ale zabrání dalším akcím (např. umístění bloku)
         }
 
@@ -170,7 +171,7 @@ public class HeartItemUtil {
             dataManager.setHearts(player.getUUID(), newHearts);
             dataManager.applyMaxHealth(player);
             
-            player.sendSystemMessage(Component.literal("§aPřidáno " + actualGain + " srdce. Celkem: " + newHearts).withStyle(net.minecraft.ChatFormatting.GREEN));
+            player.sendSystemMessage(Component.literal("Přidáno " + actualGain + " srdce. Celkem: " + newHearts).withStyle(ChatFormatting.GREEN));
             
             // Zvuk konzumace
             player.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);

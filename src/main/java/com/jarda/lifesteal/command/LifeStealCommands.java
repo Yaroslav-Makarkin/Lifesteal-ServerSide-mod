@@ -8,6 +8,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -49,14 +50,14 @@ public class LifeStealCommands {
         try {
             targets = EntityArgument.getPlayers(context, "target");
         } catch (CommandSyntaxException e) {
-            source.sendFailure(Component.literal("§cHráč nenalezen"));
+            source.sendFailure(Component.literal("Hráč nenalezen").withStyle(ChatFormatting.RED));
             return 0;
         }
         int hearts = IntegerArgumentType.getInteger(context, "hearts");
 
         PlayerDataManager dataManager = LifeSteal.getPlayerDataManager();
         if (dataManager == null) {
-            source.sendFailure(Component.literal("§cSystém dat není inicializován"));
+            source.sendFailure(Component.literal("Systém dat není inicializován").withStyle(ChatFormatting.RED));
             return 0;
         }
 
@@ -65,10 +66,10 @@ public class LifeStealCommands {
 
         if (hearts < minHearts) {
             hearts = minHearts;
-            source.sendSuccess(() -> Component.literal("§eHodnota oříznuta na minimum: " + minHearts), false);
+            source.sendSuccess(() -> Component.literal("Hodnota oříznuta na minimum: " + minHearts).withStyle(ChatFormatting.YELLOW), false);
         } else if (hearts > maxHearts) {
             hearts = maxHearts;
-            source.sendSuccess(() -> Component.literal("§eHodnota oříznuta na maximum: " + maxHearts), false);
+            source.sendSuccess(() -> Component.literal("Hodnota oříznuta na maximum: " + maxHearts).withStyle(ChatFormatting.YELLOW), false);
         }
 
         int finalHearts = hearts;
@@ -76,8 +77,8 @@ public class LifeStealCommands {
             java.util.UUID uuid = target.getUUID();
             dataManager.setHearts(uuid, finalHearts);
             dataManager.applyMaxHealth(target);
-            source.sendSuccess(() -> Component.literal("§aNastaveno " + finalHearts + " srdcí pro " + target.getName().getString()), false);
-            target.sendSystemMessage(Component.literal("§aTvé srdce byla nastavena na " + finalHearts + " administrátolem"));
+            source.sendSuccess(() -> Component.literal("Nastaveno " + finalHearts + " srdcí pro " + target.getName().getString()).withStyle(ChatFormatting.GREEN), false);
+            target.sendSystemMessage(Component.literal("Tvé srdce byla nastavena na " + finalHearts + " administrátolem").withStyle(ChatFormatting.GREEN));
         }
 
         return targets.size();
@@ -87,19 +88,19 @@ public class LifeStealCommands {
         CommandSourceStack source = context.getSource();
         
         if (!(source.getEntity() instanceof ServerPlayer player)) {
-            source.sendFailure(Component.literal("§cTento příkaz lze použít pouze ve hře."));
+            source.sendFailure(Component.literal("Tento příkaz lze použít pouze ve hře.").withStyle(ChatFormatting.RED));
             return 0;
         }
 
         PlayerDataManager dataManager = LifeSteal.getPlayerDataManager();
         if (dataManager == null) {
-            source.sendFailure(Component.literal("§cSystém dat není inicializován"));
+            source.sendFailure(Component.literal("Systém dat není inicializován").withStyle(ChatFormatting.RED));
             return 0;
         }
 
         LifeStealConfig config = dataManager.getConfig();
         if (config == null) {
-            source.sendFailure(Component.literal("§cKonfigurace není načtena"));
+            source.sendFailure(Component.literal("Konfigurace není načtena").withStyle(ChatFormatting.RED));
             return 0;
         }
 
@@ -117,7 +118,7 @@ public class LifeStealCommands {
         };
         
         player.openMenu(menuProvider);
-        player.sendSystemMessage(Component.literal("§aMenu otevřeno!"));
+        player.sendSystemMessage(Component.literal("Menu otevřeno!").withStyle(ChatFormatting.GREEN));
         
         return 1;
     }

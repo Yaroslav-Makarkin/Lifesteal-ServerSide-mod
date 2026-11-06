@@ -4,6 +4,7 @@ import com.jarda.lifesteal.LifeSteal;
 import com.jarda.lifesteal.config.LifeStealConfig;
 import com.jarda.lifesteal.data.PlayerDataManager;
 import com.jarda.lifesteal.item.HeartItemUtil;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -108,37 +109,37 @@ public class LifeStealMenu extends LockedGuiMenu {
 
         // Srdce - slot 0
         ItemStack heartsStack = new ItemStack(Items.REDSTONE);
-        heartsStack.set(DataComponents.CUSTOM_NAME, Component.literal("§cSrdce: §f" + data.hearts));
-        heartsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("§7Tvůj aktuální počet srdcí"))));
+        heartsStack.set(DataComponents.CUSTOM_NAME, Component.literal("Srdce: " + data.hearts).withStyle(ChatFormatting.RED));
+        heartsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Tvůj aktuální počet srdcí").withStyle(ChatFormatting.GRAY))));
         setItem(SLOT_HEARTS, heartsStack);
 
         // Zabití - slot 1
         ItemStack killsStack = new ItemStack(Items.DIAMOND_SWORD);
-        killsStack.set(DataComponents.CUSTOM_NAME, Component.literal("§aZabití: §f" + data.kills));
-        killsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("§7Počet zabitých hráčů"))));
+        killsStack.set(DataComponents.CUSTOM_NAME, Component.literal("Zabití: " + data.kills).withStyle(ChatFormatting.GREEN));
+        killsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Počet zabitých hráčů").withStyle(ChatFormatting.GRAY))));
         setItem(SLOT_KILLS, killsStack);
 
         // Smrti - slot 2
         ItemStack deathsStack = new ItemStack(Items.SKELETON_SKULL);
-        deathsStack.set(DataComponents.CUSTOM_NAME, Component.literal("§cSmrti: §f" + data.deaths));
-        deathsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("§7Počet smrtí"))));
+        deathsStack.set(DataComponents.CUSTOM_NAME, Component.literal("Smrti: " + data.deaths).withStyle(ChatFormatting.RED));
+        deathsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Počet smrtí").withStyle(ChatFormatting.GRAY))));
         setItem(SLOT_DEATHS, deathsStack);
     }
 
     private void buildShopSection() {
         // Hlavička shopu - slot 9
         ItemStack shopHeader = new ItemStack(Items.EMERALD);
-        shopHeader.set(DataComponents.CUSTOM_NAME, Component.literal("§a§lSHOP"));
-        shopHeader.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("§7Platba: §bDiamond Ore §7nebo §bDeepslate Diamond Ore"))));
+        shopHeader.set(DataComponents.CUSTOM_NAME, Component.literal("SHOP").withStyle(ChatFormatting.GREEN));
+        shopHeader.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Platba: Diamond Ore nebo Deepslate Diamond Ore").withStyle(ChatFormatting.GRAY))));
         setItem(SLOT_HEADER_1, shopHeader);
 
         // Stone - slot 10
         int stoneAmount = config.getShopStoneAmount();
         int stonePrice = config.getShopStonePrice();
         ItemStack stoneStack = new ItemStack(Items.STONE, stoneAmount);
-        stoneStack.set(DataComponents.CUSTOM_NAME, Component.literal("§fKamení (" + stoneAmount + "x)"));
+        stoneStack.set(DataComponents.CUSTOM_NAME, Component.literal("Kamení (" + stoneAmount + "x)").withStyle(ChatFormatting.WHITE));
         stoneStack.set(DataComponents.LORE, new ItemLore(List.of(
-            Component.literal("§7Cena: §b" + stonePrice + "x Diamond Ore / Deepslate Diamond Ore")
+            Component.literal("Cena: " + stonePrice + "x Diamond Ore / Deepslate Diamond Ore").withStyle(ChatFormatting.GRAY)
         )));
         setItem(SLOT_SHOP_STONE, stoneStack);
 
@@ -146,9 +147,9 @@ public class LifeStealMenu extends LockedGuiMenu {
         int dirtAmount = config.getShopDirtAmount();
         int dirtPrice = config.getShopDirtPrice();
         ItemStack dirtStack = new ItemStack(Items.DIRT, dirtAmount);
-        dirtStack.set(DataComponents.CUSTOM_NAME, Component.literal("§6Země (" + dirtAmount + "x)"));
+        dirtStack.set(DataComponents.CUSTOM_NAME, Component.literal("Země (" + dirtAmount + "x)").withStyle(ChatFormatting.GOLD));
         dirtStack.set(DataComponents.LORE, new ItemLore(List.of(
-            Component.literal("§7Cena: §b" + dirtPrice + "x Diamond Ore / Deepslate Diamond Ore")
+            Component.literal("Cena: " + dirtPrice + "x Diamond Ore / Deepslate Diamond Ore").withStyle(ChatFormatting.GRAY)
         )));
         setItem(SLOT_SHOP_DIRT, dirtStack);
     }
@@ -156,19 +157,19 @@ public class LifeStealMenu extends LockedGuiMenu {
     private void buildKitSection() {
         // Hlavička kit - slot 18
         ItemStack kitHeader = new ItemStack(Items.NETHERITE_SWORD);
-        kitHeader.set(DataComponents.CUSTOM_NAME, Component.literal("§c§lPVP KIT"));
-        kitHeader.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("§7Kup si kompletní PvP kit"))));
+        kitHeader.set(DataComponents.CUSTOM_NAME, Component.literal("PVP KIT").withStyle(ChatFormatting.RED));
+        kitHeader.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Kup si kompletní PvP kit").withStyle(ChatFormatting.GRAY))));
         setItem(SLOT_HEADER_2, kitHeader);
 
         // Kit button - slot 19
         int kitPrice = config.getKitPrice();
         ItemStack kitButton = new ItemStack(Items.NETHER_STAR);
-        kitButton.set(DataComponents.CUSTOM_NAME, Component.literal("§d§lKoupit PvP Kit"));
+        kitButton.set(DataComponents.CUSTOM_NAME, Component.literal("Koupit PvP Kit").withStyle(ChatFormatting.LIGHT_PURPLE));
         kitButton.set(DataComponents.LORE, new ItemLore(List.of(
-            Component.literal("§7Obsah: železná zbroj, diamantový meč,"),
-            Component.literal("§71x zlaté jablko, 2x ender perla"),
-            Component.literal("§7Vše s Curse of Vanishing + enchanty"),
-            Component.literal("§7Cena: §b" + kitPrice + "x Diamond Ore / Deepslate Diamond Ore")
+            Component.literal("Obsah: železná zbroj, diamantový meč,").withStyle(ChatFormatting.GRAY),
+            Component.literal("1x zlaté jablko, 2x ender perla").withStyle(ChatFormatting.GRAY),
+            Component.literal("Vše s Curse of Vanishing + enchanty").withStyle(ChatFormatting.GRAY),
+            Component.literal("Cena: " + kitPrice + "x Diamond Ore / Deepslate Diamond Ore").withStyle(ChatFormatting.GRAY)
         )));
         setItem(SLOT_KIT_BUTTON, kitButton);
     }
@@ -210,14 +211,14 @@ public class LifeStealMenu extends LockedGuiMenu {
         int totalOre = countOre(player);
         
         if (totalOre < price) {
-            player.sendSystemMessage(Component.literal("§cNedostatek Diamond Ore! Potřebuješ: " + price + "x, máš: " + totalOre + "x"));
+            player.sendSystemMessage(Component.literal("Nedostatek Diamond Ore! Potřebuješ: " + price + "x, máš: " + totalOre + "x").withStyle(ChatFormatting.RED));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
             return;
         }
 
         // Zkontrolujeme volné místo v inventáři PŘED odebráním platby
         if (!hasFreeInventorySpace(new ItemStack(item), amount)) {
-            player.sendSystemMessage(Component.literal("§cNení volné místo v inventáři pro " + amount + "x " + displayName + "!"));
+            player.sendSystemMessage(Component.literal("Není volné místo v inventáři pro " + amount + "x " + displayName + "!").withStyle(ChatFormatting.RED));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
             return;
         }
@@ -229,14 +230,14 @@ public class LifeStealMenu extends LockedGuiMenu {
         ItemStack reward = new ItemStack(item, amount);
         player.getInventory().add(reward);
 
-        player.sendSystemMessage(Component.literal("§aKoupeno: " + amount + "x " + displayName + " za " + price + "x Diamond Ore"));
+        player.sendSystemMessage(Component.literal("Koupeno: " + amount + "x " + displayName + " za " + price + "x Diamond Ore").withStyle(ChatFormatting.GREEN));
         player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
     }
 
     private void handleKitPurchase() {
         // Zkontrolujeme, zda hráč už kit má (inventář, zbroj, offhand)
         if (hasKitItems(player)) {
-            player.sendSystemMessage(Component.literal("§cUž máš PvP kit v inventáři, zbroji nebo offhandu!"));
+            player.sendSystemMessage(Component.literal("Už máš PvP kit v inventáři, zbroji nebo offhandu!").withStyle(ChatFormatting.RED));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
             return;
         }
@@ -245,14 +246,14 @@ public class LifeStealMenu extends LockedGuiMenu {
         int totalOre = countOre(player);
 
         if (totalOre < kitPrice) {
-            player.sendSystemMessage(Component.literal("§cNedostatek Diamond Ore! Potřebuješ: " + kitPrice + "x, máš: " + totalOre + "x"));
+            player.sendSystemMessage(Component.literal("Nedostatek Diamond Ore! Potřebuješ: " + kitPrice + "x, máš: " + totalOre + "x").withStyle(ChatFormatting.RED));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
             return;
         }
 
         // Zkontrolujeme volné místo - kit obsahuje 7 itemů (4 zbroj, 1 meč, 1 jablko, 1 perly stack)
         if (!hasFreeInventorySpace(null, 7)) {
-            player.sendSystemMessage(Component.literal("§cNení volné místo v inventáři pro celý PvP kit! Potřebuješ 7 volných slotů."));
+            player.sendSystemMessage(Component.literal("Není volné místo v inventáři pro celý PvP kit! Potřebuješ 7 volných slotů.").withStyle(ChatFormatting.RED));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
             return;
         }
@@ -263,31 +264,31 @@ public class LifeStealMenu extends LockedGuiMenu {
         // Dáme kompletní kit
         giveFullKit();
 
-        player.sendSystemMessage(Component.literal("§aPvP kit koupen za " + kitPrice + "x Diamond Ore!"));
+        player.sendSystemMessage(Component.literal("PvP kit koupen za " + kitPrice + "x Diamond Ore!").withStyle(ChatFormatting.GREEN));
         player.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);
     }
 
     private void giveFullKit() {
         // Železná helma s Protection I + Curse of Vanishing
-        giveKitItem(createEnchantedArmor(Items.IRON_HELMET, "§fKit Helma", "§7Železná helma s Protection I"));
+        giveKitItem(createEnchantedArmor(Items.IRON_HELMET, "Kit Helma", "Železná helma s Protection I"));
 
         // Železný plášť s Protection I + Curse of Vanishing
-        giveKitItem(createEnchantedArmor(Items.IRON_CHESTPLATE, "§fKit Plášť", "§7Železný plášť s Protection I"));
+        giveKitItem(createEnchantedArmor(Items.IRON_CHESTPLATE, "Kit Plášť", "Železný plášť s Protection I"));
 
         // Železné nohavice s Protection I + Curse of Vanishing
-        giveKitItem(createEnchantedArmor(Items.IRON_LEGGINGS, "§fKit Nohavice", "§7Železné nohavice s Protection I"));
+        giveKitItem(createEnchantedArmor(Items.IRON_LEGGINGS, "Kit Nohavice", "Železné nohavice s Protection I"));
 
         // Železné boty s Protection I + Curse of Vanishing
-        giveKitItem(createEnchantedArmor(Items.IRON_BOOTS, "§fKit Boty", "§7Železné boty s Protection I"));
+        giveKitItem(createEnchantedArmor(Items.IRON_BOOTS, "Kit Boty", "Železné boty s Protection I"));
 
         // Diamantový meč s Sharpness I + Curse of Vanishing
-        giveKitItem(createEnchantedSword(Items.DIAMOND_SWORD, "§bKit Meč", "§7Diamantový meč s Sharpness I"));
+        giveKitItem(createEnchantedSword(Items.DIAMOND_SWORD, "Kit Meč", "Diamantový meč s Sharpness I"));
 
         // 1x Zlaté jablko s Curse of Vanishing
-        giveKitItem(createKitItem(new ItemStack(Items.GOLDEN_APPLE, 1), "§6Zlaté jablko", "§7S Curse of Vanishing"));
+        giveKitItem(createKitItem(new ItemStack(Items.GOLDEN_APPLE, 1), "Zlaté jablko", "S Curse of Vanishing"));
 
         // 2x Ender perla s Curse of Vanishing
-        giveKitItem(createKitItem(new ItemStack(Items.ENDER_PEARL, 2), "§dEnder Perly", "§72x s Curse of Vanishing"));
+        giveKitItem(createKitItem(new ItemStack(Items.ENDER_PEARL, 2), "Ender Perly", "2x s Curse of Vanishing"));
     }
 
     private ItemStack createEnchantedArmor(Item armorItem, String name, String lore) {
