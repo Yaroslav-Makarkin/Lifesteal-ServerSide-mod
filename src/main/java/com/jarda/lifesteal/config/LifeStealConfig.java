@@ -63,13 +63,28 @@ public class LifeStealConfig {
                     loaded.validateAndFix();
                     return loaded;
                 }
+                Path backupPath = preserveCorruptConfig(config.configPath);
+                LOGGER.warn("Konfigurační soubor neobsahuje objekt; původní soubor je zachován v '{}'", backupPath);
             }
         } catch (IOException | JsonParseException e) {
-            LOGGER.warn("Nepodařilo se načíst konfiguraci, používám výchozí hodnoty: {}", e.getMessage());
+            try {
+                Path backupPath = preserveCorruptConfig(config.configPath);
+                LOGGER.warn("Nepodařilo se načíst konfiguraci; původní soubor je zachován v '{}': {}",
+                        backupPath, e.getMessage());
+            } catch (IOException backupError) {
+                LOGGER.error("Nepodařilo se zachovat původní konfiguraci", backupError);
+                throw new IllegalStateException("Nelze bezpečně obnovit konfiguraci", backupError);
+            }
         }
 
         config.save();
         return config;
+    }
+
+    static Path preserveCorruptConfig(Path configPath) throws IOException {
+        Path backupPath = configPath.resolveSibling(configPath.getFileName() + ".corrupt-" + System.nanoTime());
+        Files.copy(configPath, backupPath);
+        return backupPath;
     }
 
     private void validateAndFix() {
