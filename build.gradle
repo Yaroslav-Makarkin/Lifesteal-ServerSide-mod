@@ -83,8 +83,8 @@ java {
 
 jar {
     def archiveBaseName = project.archives_base_name
-    from("LICENSE") {
-        rename { "${it}_${archiveBaseName}" }
+    from("LICENSE.txt") {
+        rename { "LICENSE_${archiveBaseName}.txt" }
     }
 }
 
