@@ -2,6 +2,7 @@ package com.jarda.lifesteal.item;
 
 import com.jarda.lifesteal.LifeSteal;
 import com.jarda.lifesteal.config.LifeStealConfig;
+import com.jarda.lifesteal.combat.HeartMath;
 import com.jarda.lifesteal.data.PlayerDataManager;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -159,7 +160,7 @@ public class HeartItemUtil {
         }
 
         // Přidáme srdce (oříznuto na maximum)
-        int newHearts = Math.min(maxHearts, currentHearts + heartValue);
+        int newHearts = HeartMath.add(currentHearts, heartValue, dataManager.getConfig().getMinHearts(), maxHearts);
         int actualGain = newHearts - currentHearts;
         
         if (actualGain > 0) {

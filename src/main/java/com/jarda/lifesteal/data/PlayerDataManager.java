@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
+import com.jarda.lifesteal.combat.HeartMath;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 import com.jarda.lifesteal.config.LifeStealConfig;
@@ -115,7 +116,7 @@ public void load(MinecraftServer server) {
     public void addHearts(UUID uuid, int amount) {
         PlayerData data = playerData.get(uuid);
         if (data != null) {
-            data.hearts = Math.min(config.getMaxHearts(), data.hearts + amount);
+            data.hearts = HeartMath.add(data.hearts, amount, config.getMinHearts(), config.getMaxHearts());
             save();
         }
     }
@@ -123,7 +124,7 @@ public void load(MinecraftServer server) {
     public void removeHearts(UUID uuid, int amount) {
         PlayerData data = playerData.get(uuid);
         if (data != null) {
-            data.hearts = Math.max(config.getMinHearts(), data.hearts - amount);
+            data.hearts = HeartMath.remove(data.hearts, amount, config.getMinHearts(), config.getMaxHearts());
             save();
         }
     }
@@ -131,7 +132,7 @@ public void load(MinecraftServer server) {
     public void setHearts(UUID uuid, int hearts) {
         PlayerData data = playerData.get(uuid);
         if (data != null) {
-            data.hearts = Math.max(config.getMinHearts(), Math.min(config.getMaxHearts(), hearts));
+            data.hearts = HeartMath.clamp(hearts, config.getMinHearts(), config.getMaxHearts());
             save();
         }
     }
