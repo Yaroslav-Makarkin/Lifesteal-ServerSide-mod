@@ -430,6 +430,10 @@ public class LifeStealMenu extends LockedGuiMenu {
             }
             if (capacity >= amount) return true;
         }
-        return false;
+        ItemStack offhand = player.getOffhandItem();
+        if (requestedStack != null && ItemStack.isSameItemSameComponents(offhand, requestedStack)) {
+            capacity += offhand.getMaxStackSize() - offhand.getCount();
+        }
+        return capacity >= amount;
     }
 }
