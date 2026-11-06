@@ -89,7 +89,10 @@ public void load(MinecraftServer server) {
 
             String json = GSON.toJson(toSave);
             // Složka lifesteal ve světě ještě nemusí existovat
-            Files.createDirectories(dataPath.getParent());
+            Path parent = dataPath.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
             Path tempPath = dataPath.resolveSibling(dataPath.getFileName() + ".tmp");
             Files.writeString(tempPath, json);
             try {
