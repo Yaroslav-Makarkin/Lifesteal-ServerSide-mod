@@ -50,7 +50,6 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
         // Přidáme sloty inventáře hráče (zamčené)
         // Hlavní inventář: 3 řádky x 9 = 27 slotů (indexy 9-35 v player inventory)
         // Hotbar: 9 slotů (indexy 0-8 v player inventory)
-        // Offhand: 1 slot (index 40 v player inventory)
         Inventory playerInv = player.getInventory();
         
         // Hlavní inventář (3 řádky)
@@ -69,8 +68,6 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
             this.addSlot(new LockedPlayerSlot(playerInv, playerInvIndex, 0, 0));
         }
         
-        // Offhand
-        this.addSlot(new LockedPlayerSlot(playerInv, 40, 0, 0));
     }
 
     public boolean stillValid(ServerPlayer player) {
