@@ -109,6 +109,21 @@ class KillAttributionTest {
     }
 
     @Test
+    void testRule2_OtherProjectile() {
+        KillAttribution.AttackContext ctx = new KillAttribution.AttackContext(
+                KillAttribution.AttackType.PROJECTILE_OTHER,
+                victim,
+                null,
+                attacker1,
+                null,
+                null,
+                false
+        );
+
+        assertEquals(Optional.of(attacker1), KillAttribution.resolve(ctx));
+    }
+
+    @Test
     void testRule2_Projectile_Suicide() {
         KillAttribution.AttackContext ctx = new KillAttribution.AttackContext(
                 KillAttribution.AttackType.PROJECTILE_ARROW,

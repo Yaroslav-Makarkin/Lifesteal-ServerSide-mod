@@ -8,6 +8,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -75,25 +78,20 @@ public class DamageTracker {
         net.minecraft.world.entity.Entity direct = source.getDirectEntity();
         net.minecraft.world.entity.Entity causing = source.getEntity();
 
-        // Přímý melee hráč
-        if (causing instanceof net.minecraft.world.entity.player.Player) {
-            // Pokud je direct entity také hráč, je to melee
-            if (direct instanceof net.minecraft.world.entity.player.Player) {
-                return DamageAttribution.DamageSourceType.DIRECT_PLAYER;
-            }
-            // Jinak je to exploze způsobená hráčem
-            return DamageAttribution.DamageSourceType.EXPLOSION_PLAYER;
+        if (direct instanceof ThrownTrident) {
+            return DamageAttribution.DamageSourceType.PROJECTILE_TRIDENT;
+        }
+        if (direct instanceof AbstractArrow) {
+            return DamageAttribution.DamageSourceType.PROJECTILE_ARROW;
+        }
+        if (direct instanceof Projectile) {
+            return DamageAttribution.DamageSourceType.PROJECTILE_OTHER;
         }
 
-        // Projektil
-        if (direct != null) {
-            String directType = direct.getType().getDescriptionId();
-            if (directType.contains("arrow") || directType.contains("spectral_arrow")) {
-                return DamageAttribution.DamageSourceType.PROJECTILE_ARROW;
-            }
-            if (directType.contains("trident")) {
-                return DamageAttribution.DamageSourceType.PROJECTILE_TRIDENT;
-            }
+        if (causing instanceof Player) {
+            return direct instanceof Player
+                    ? DamageAttribution.DamageSourceType.DIRECT_PLAYER
+                    : DamageAttribution.DamageSourceType.EXPLOSION_PLAYER;
         }
 
         // TNT
@@ -113,19 +111,10 @@ public class DamageTracker {
 
     private static UUID getProjectileOwner(DamageSource source) {
         net.minecraft.world.entity.Entity direct = source.getDirectEntity();
-        if (direct != null) {
-            String directType = direct.getType().getDescriptionId();
-            if (directType.contains("arrow") || directType.contains("spectral_arrow")) {
-                net.minecraft.world.entity.Entity owner = getArrowOwner(direct);
-                if (owner instanceof Player player) {
-                    return player.getUUID();
-                }
-            }
-            if (directType.contains("trident")) {
-                net.minecraft.world.entity.Entity owner = getTridentOwner(direct);
-                if (owner instanceof Player player) {
-                    return player.getUUID();
-                }
+        if (direct instanceof Projectile projectile) {
+            Entity owner = projectile.getOwner();
+            if (owner instanceof Player player) {
+                return player.getUUID();
             }
         }
         return null;
@@ -135,7 +124,7 @@ public class DamageTracker {
         net.minecraft.world.entity.Entity direct = source.getDirectEntity();
 
         if (direct instanceof PrimedTnt tnt) {
-            net.minecraft.world.entity.Entity owner = getTntOwner(tnt);
+            net.minecraft.world.entity.Entity owner = tnt.getOwner();
             if (owner instanceof Player player) {
                 return player.getUUID();
             }
@@ -151,27 +140,4 @@ public class DamageTracker {
         return null;
     }
 
-    private static net.minecraft.world.entity.Entity getArrowOwner(net.minecraft.world.entity.Entity entity) {
-        try {
-            return (net.minecraft.world.entity.Entity) entity.getClass().getMethod("getOwner").invoke(entity);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private static net.minecraft.world.entity.Entity getTridentOwner(net.minecraft.world.entity.Entity entity) {
-        try {
-            return (net.minecraft.world.entity.Entity) entity.getClass().getMethod("getOwner").invoke(entity);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private static net.minecraft.world.entity.Entity getTntOwner(PrimedTnt tnt) {
-        try {
-            return (net.minecraft.world.entity.Entity) tnt.getClass().getMethod("getOwner").invoke(tnt);
-        } catch (Exception e) {
-            return null;
-        }
-    }
 }

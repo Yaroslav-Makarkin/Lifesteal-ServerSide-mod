@@ -86,6 +86,22 @@ class DamageAttributionTest {
     }
 
     @Test
+    void testRecordAndGetOtherProjectile() {
+        DamageAttribution.DamageContext ctx = new DamageAttribution.DamageContext(
+                victim,
+                DamageAttribution.DamageSourceType.PROJECTILE_OTHER,
+                null,
+                attacker1,
+                null,
+                null
+        );
+
+        DamageAttribution.recordDamage(ctx, 1000L);
+
+        assertEquals(Optional.of(attacker1), DamageAttribution.getLastAttacker(victim, 1000L, 200L));
+    }
+
+    @Test
     void testRecordAndGetExplosionTnt() {
         DamageAttribution.DamageContext ctx = new DamageAttribution.DamageContext(
                 victim,

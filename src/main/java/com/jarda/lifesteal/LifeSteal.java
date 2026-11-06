@@ -23,6 +23,7 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -203,29 +204,9 @@ public class LifeSteal implements ModInitializer {
     }
 
     private static java.util.UUID getProjectileOwner(net.minecraft.world.damagesource.DamageSource source) {
-        net.minecraft.world.entity.Entity direct = source.getDirectEntity();
-        if (direct != null) {
-            String directType = direct.getType().getDescriptionId();
-            if (directType.contains("arrow") || directType.contains("spectral_arrow")) {
-                try {
-                    net.minecraft.world.entity.Entity owner = (net.minecraft.world.entity.Entity) direct.getClass().getMethod("getOwner").invoke(direct);
-                    if (owner instanceof net.minecraft.world.entity.player.Player player) {
-                        return player.getUUID();
-                    }
-                } catch (Exception e) {
-                    return null;
-                }
-            }
-            if (direct.getType().getDescriptionId().contains("trident")) {
-                try {
-                    net.minecraft.world.entity.Entity owner = (net.minecraft.world.entity.Entity) direct.getClass().getMethod("getOwner").invoke(direct);
-                    if (owner instanceof net.minecraft.world.entity.player.Player player) {
-                        return player.getUUID();
-                    }
-                } catch (Exception e) {
-                    return null;
-                }
-            }
+        if (source.getDirectEntity() instanceof Projectile projectile
+                && projectile.getOwner() instanceof net.minecraft.world.entity.player.Player player) {
+            return player.getUUID();
         }
         return null;
     }

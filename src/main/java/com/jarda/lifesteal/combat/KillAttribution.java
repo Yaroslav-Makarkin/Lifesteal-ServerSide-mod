@@ -18,6 +18,7 @@ public final class KillAttribution {
         DIRECT_MELEE,
         PROJECTILE_ARROW,
         PROJECTILE_TRIDENT,
+        PROJECTILE_OTHER,
         EXPLOSION_TNT,
         EXPLOSION_OTHER,
         INDIRECT,
@@ -55,7 +56,8 @@ public final class KillAttribution {
     public static Optional<UUID> resolve(AttackContext ctx) {
         if (ctx.type() == AttackType.SUICIDE
                 || ctx.type() == AttackType.DIRECT_MELEE && ctx.victimUuid().equals(ctx.directAttacker())
-                || (ctx.type() == AttackType.PROJECTILE_ARROW || ctx.type() == AttackType.PROJECTILE_TRIDENT)
+                || (ctx.type() == AttackType.PROJECTILE_ARROW || ctx.type() == AttackType.PROJECTILE_TRIDENT
+                    || ctx.type() == AttackType.PROJECTILE_OTHER)
                     && ctx.victimUuid().equals(ctx.projectileOwner())
                 || (ctx.type() == AttackType.EXPLOSION_TNT || ctx.type() == AttackType.EXPLOSION_OTHER)
                     && ctx.victimUuid().equals(ctx.explosionOwner())) {
@@ -69,7 +71,8 @@ public final class KillAttribution {
         }
 
         // Pravidlo 2: Projektil
-        if ((ctx.type() == AttackType.PROJECTILE_ARROW || ctx.type() == AttackType.PROJECTILE_TRIDENT)
+        if ((ctx.type() == AttackType.PROJECTILE_ARROW || ctx.type() == AttackType.PROJECTILE_TRIDENT
+                || ctx.type() == AttackType.PROJECTILE_OTHER)
                 && ctx.projectileOwner() != null
                 && !ctx.projectileOwner().equals(ctx.victimUuid())) {
             return Optional.of(ctx.projectileOwner());

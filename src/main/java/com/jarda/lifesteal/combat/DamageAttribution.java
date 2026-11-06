@@ -31,6 +31,7 @@ public final class DamageAttribution {
         DIRECT_PLAYER,
         PROJECTILE_ARROW,
         PROJECTILE_TRIDENT,
+        PROJECTILE_OTHER,
         EXPLOSION_TNT,
         EXPLOSION_PLAYER,
         OTHER
@@ -105,7 +106,8 @@ public final class DamageAttribution {
 
         // Pravidlo 2: Projektil - střelec (owner)
         if ((ctx.sourceType() == DamageSourceType.PROJECTILE_ARROW
-                || ctx.sourceType() == DamageSourceType.PROJECTILE_TRIDENT)
+                || ctx.sourceType() == DamageSourceType.PROJECTILE_TRIDENT
+                || ctx.sourceType() == DamageSourceType.PROJECTILE_OTHER)
                 && ctx.projectileOwner() != null) {
             return ctx.projectileOwner();
         }
