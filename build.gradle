@@ -22,21 +22,20 @@ loom {
 
 
 repositories {
-    // Add repositories to retrieve artifacts from in here.
-    // You should only use this when depending on other mods because
-    // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-    // See https://docs.gradle.org/current/userguide/declaring_repositories.html
-    // for more information about repositories.
+    // Zde přidávejte repozitáře pro stahování závislostí.
+    // Použijte je pouze při závislosti na dalších modech, protože Loom automaticky přidává
+    // potřebné Maven repozitáře pro Minecraft a jeho knihovny.
+    // Další informace: https://docs.gradle.org/current/userguide/declaring_repositories.html
 }
 
 dependencies {
-    // To change the versions see the gradle.properties file
+    // Verze změňte v souboru gradle.properties.
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-    // Testing
+    // Testy
     testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
     testImplementation "org.junit.jupiter:junit-jupiter-api:5.10.2"
     testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:5.10.2"
@@ -68,10 +67,9 @@ processResources {
 
 def targetJavaVersion = 25
 tasks.withType(JavaCompile).configureEach {
-    // ensure that the encoding is set to UTF-8, no matter what the system default is
-    // this fixes some edge cases with special characters not displaying correctly
-    // see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
-    // If Javadoc is generated, this must be specified in that task too.
+    // Vynutíme UTF-8 bez ohledu na výchozí kódování systému.
+    // Tím předcházíme problémům se zobrazováním speciálních znaků.
+    // Pokud se generuje Javadoc, nastavte stejné kódování také pro tento úkol.
     it.options.encoding = "UTF-8"
     it.options.release = targetJavaVersion
 }
@@ -88,7 +86,7 @@ jar {
     }
 }
 
-// configure the maven publication
+// Nastavení publikování do Maven repozitáře.
 publishing {
     publications {
         create("mavenJava", MavenPublication) {
@@ -97,11 +95,9 @@ publishing {
         }
     }
 
-    // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+    // Další informace: https://docs.gradle.org/current/userguide/publishing_maven.html
     repositories {
-        // Add repositories to publish to here.
-        // Notice: This block does NOT have the same function as the block in the top level.
-        // The repositories here will be used for publishing your artifact, not for
-        // retrieving dependencies.
+        // Zde přidejte repozitáře pro publikování výsledného artefaktu.
+        // Tato část neslouží ke stahování závislostí jako repozitáře výše.
     }
 }
