@@ -75,6 +75,12 @@ public class LifeSteal implements ModInitializer {
                 playerDataManager.getOrCreate(player.getUUID(), player.getName().getString());
                 playerDataManager.updateLastKnownName(player.getUUID(), player.getName().getString());
                 playerDataManager.applyMaxHealth(player);
+                for (int value : playerDataManager.takePendingHeartItems(player.getUUID())) {
+                    ItemStack heartStack = HeartItemUtil.createHeart(config, value);
+                    if (!player.getInventory().add(heartStack)) {
+                        player.drop(heartStack, false, Prediction.SERVER_ONLY);
+                    }
+                }
                 playerDataManager.save();
             }
         });
@@ -168,6 +174,8 @@ public class LifeSteal implements ModInitializer {
                                     // Pokud je inventář plný, dropneme u nohou
                                     killerPlayer.drop(heartStack, false, Prediction.SERVER_ONLY);
                                 }
+                            } else {
+                                playerDataManager.queueHeartItem(killerUuid, heartsGainedPerKill);
                             }
                         }
                         

@@ -17,6 +17,8 @@ import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -60,6 +62,11 @@ public void load(MinecraftServer server) {
                                     : Math.min(config.getMaxHearts(), data.hearts);
                             data.kills = Math.max(0, data.kills);
                             data.deaths = Math.max(0, data.deaths);
+                            if (data.pendingHeartValues == null) {
+                                data.pendingHeartValues = new ArrayList<>();
+                            } else {
+                                data.pendingHeartValues.removeIf(value -> value == null || value <= 0);
+                            }
                             playerData.put(uuid, data);
                         } catch (IllegalArgumentException e) {
                             LOGGER.warn("Neplatné UUID v hráčských datech: {}", entry.getKey());
@@ -116,6 +123,25 @@ public void load(MinecraftServer server) {
         if (data != null) {
             data.lastKnownName = name;
         }
+    }
+
+    public void queueHeartItem(UUID uuid, int value) {
+        PlayerData data = playerData.get(uuid);
+        if (data != null && value > 0) {
+            data.pendingHeartValues.add(value);
+            save();
+        }
+    }
+
+    public List<Integer> takePendingHeartItems(UUID uuid) {
+        PlayerData data = playerData.get(uuid);
+        if (data == null || data.pendingHeartValues.isEmpty()) {
+            return List.of();
+        }
+        List<Integer> pending = List.copyOf(data.pendingHeartValues);
+        data.pendingHeartValues.clear();
+        save();
+        return pending;
     }
 
     public void addHearts(UUID uuid, int amount) {
@@ -182,5 +208,6 @@ public void load(MinecraftServer server) {
         public int kills;
         public int deaths;
         public String lastKnownName;
+        public List<Integer> pendingHeartValues = new ArrayList<>();
     }
 }
