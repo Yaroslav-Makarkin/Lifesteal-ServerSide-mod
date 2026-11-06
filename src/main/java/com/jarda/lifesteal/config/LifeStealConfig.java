@@ -3,6 +3,7 @@ package com.jarda.lifesteal.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
+import com.jarda.lifesteal.combat.HeartMath;
 import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,9 +81,17 @@ public class LifeStealConfig {
             hasErrors = true;
         }
 
-        if (maxHearts < minHearts) {
-            LOGGER.warn("Neplatná hodnota max_hearts: {} (musí být >= min_hearts: {}), používám výchozí: {}", maxHearts, minHearts, 20);
+        if (minHearts > HeartMath.MAX_SUPPORTED_HEARTS) {
+            LOGGER.warn("Neplatná hodnota min_hearts: {} (maximum je {}), používám maximum", minHearts, HeartMath.MAX_SUPPORTED_HEARTS);
+            minHearts = HeartMath.MAX_SUPPORTED_HEARTS;
+            hasErrors = true;
+        }
+
+        if (maxHearts < minHearts || maxHearts > HeartMath.MAX_SUPPORTED_HEARTS) {
+            int invalidMaxHearts = maxHearts;
             maxHearts = Math.max(20, minHearts);
+            LOGGER.warn("Neplatná hodnota max_hearts: {} (platný rozsah je {} až {}), používám: {}",
+                    invalidMaxHearts, minHearts, HeartMath.MAX_SUPPORTED_HEARTS, maxHearts);
             hasErrors = true;
         }
 

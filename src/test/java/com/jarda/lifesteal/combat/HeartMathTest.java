@@ -19,5 +19,6 @@ class HeartMathTest {
     void clampUsesBothConfiguredBounds() {
         assertEquals(30, HeartMath.clamp(10, 30, 40));
         assertEquals(40, HeartMath.clamp(50, 30, 40));
+        assertEquals(512, HeartMath.MAX_SUPPORTED_HEARTS);
     }
 }

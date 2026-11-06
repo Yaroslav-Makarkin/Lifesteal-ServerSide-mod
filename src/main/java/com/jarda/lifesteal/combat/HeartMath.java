@@ -1,6 +1,8 @@
 package com.jarda.lifesteal.combat;
 
 public final class HeartMath {
+    public static final int MAX_SUPPORTED_HEARTS = 512;
+
     private HeartMath() {}
 
     public static int clamp(long hearts, int minHearts, int maxHearts) {
