@@ -167,7 +167,7 @@ public class LifeSteal implements ModInitializer {
                             ServerPlayer killerPlayer = serverInstance.getPlayerList().getPlayer(killerUuid);
                             if (killerPlayer != null) {
                                 // Vytvoříme srdce a dáme vrahovi
-                                ItemStack heartStack = HeartItemUtil.createHeart(config, 1);
+                                ItemStack heartStack = HeartItemUtil.createHeart(config, heartsGainedPerKill);
                                 // Zkusíme přidat do inventáře
                                 if (!killerPlayer.getInventory().add(heartStack)) {
                                     // Pokud je inventář plný, dropneme u nohou
