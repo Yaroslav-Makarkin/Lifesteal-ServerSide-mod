@@ -216,7 +216,7 @@ public class LifeStealMenu extends LockedGuiMenu {
         }
 
         // Zkontrolujeme volné místo v inventáři PŘED odebráním platby
-        if (!hasFreeInventorySpace(amount)) {
+        if (!hasFreeInventorySpace(item, amount)) {
             player.sendSystemMessage(Component.literal("§cNení volné místo v inventáři pro " + amount + "x " + displayName + "!"));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
             return;
@@ -251,7 +251,7 @@ public class LifeStealMenu extends LockedGuiMenu {
         }
 
         // Zkontrolujeme volné místo - kit obsahuje 7 itemů (4 zbroj, 1 meč, 1 jablko, 1 perly stack)
-        if (!hasFreeInventorySpace(7)) {
+        if (!hasFreeInventorySpace(null, 7)) {
             player.sendSystemMessage(Component.literal("§cNení volné místo v inventáři pro celý PvP kit! Potřebuješ 7 volných slotů."));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
             return;
@@ -418,24 +418,18 @@ public class LifeStealMenu extends LockedGuiMenu {
         }
     }
 
-    private boolean hasFreeInventorySpace(int neededSlots) {
-        int free = 0;
-        // Hlavní inventář (0-35)
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            if (player.getInventory().getItem(i).isEmpty()) {
-                free++;
+    private boolean hasFreeInventorySpace(Item item, int amount) {
+        int capacity = 0;
+        int maxStackSize = item == null ? 1 : new ItemStack(item).getMaxStackSize();
+        for (int i = 0; i < 36; i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.isEmpty()) {
+                capacity += maxStackSize;
+            } else if (item != null && stack.getItem() == item) {
+                capacity += stack.getMaxStackSize() - stack.getCount();
             }
+            if (capacity >= amount) return true;
         }
-        // Zbrojní sloty (36-39: boty, nohavice, plášť, helma)
-        for (int i = 36; i < 40; i++) {
-            if (player.getInventory().getItem(i).isEmpty()) {
-                free++;
-            }
-        }
-        // Offhand slot (40)
-        if (player.getOffhandItem().isEmpty()) {
-            free++;
-        }
-        return free >= neededSlots;
+        return false;
     }
 }
