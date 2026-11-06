@@ -10,8 +10,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
-import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 
@@ -131,11 +129,7 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
      * Posílá celý obsah kontejneru klientovi.
      */
     public void refreshAll() {
-        net.minecraft.core.NonNullList<ItemStack> items = net.minecraft.core.NonNullList.withSize(this.container.getContainerSize(), ItemStack.EMPTY);
-        for (int i = 0; i < this.container.getContainerSize(); i++) {
-            items.set(i, this.container.getItem(i));
-        }
-        player.connection.send(new ClientboundContainerSetContentPacket(this.containerId, this.incrementStateId(), items, ItemStack.EMPTY));
+        this.broadcastFullState();
     }
 
     public boolean clickMenu(ServerPlayer player, int slotId, int button, net.minecraft.world.inventory.ClickAction action) {
