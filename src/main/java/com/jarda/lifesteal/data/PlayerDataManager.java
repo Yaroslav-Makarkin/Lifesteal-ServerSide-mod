@@ -85,7 +85,12 @@ public void load(MinecraftServer server) {
             Files.createDirectories(dataPath.getParent());
             Path tempPath = dataPath.resolveSibling(dataPath.getFileName() + ".tmp");
             Files.writeString(tempPath, json);
-            Files.move(tempPath, dataPath, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.move(tempPath, dataPath, java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(tempPath, dataPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             LOGGER.error("Nepodařilo se uložit hráčská data: {}", e.getMessage());
         }
