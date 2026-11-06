@@ -50,7 +50,16 @@ public void load(MinecraftServer server) {
                     for (Map.Entry<String, PlayerData> entry : loaded.entrySet()) {
                         try {
                             UUID uuid = UUID.fromString(entry.getKey());
-                            playerData.put(uuid, entry.getValue());
+                            PlayerData data = entry.getValue();
+                            if (data == null) {
+                                continue;
+                            }
+                            data.hearts = data.hearts < config.getMinHearts()
+                                    ? config.getStartingHearts()
+                                    : Math.min(config.getMaxHearts(), data.hearts);
+                            data.kills = Math.max(0, data.kills);
+                            data.deaths = Math.max(0, data.deaths);
+                            playerData.put(uuid, data);
                         } catch (IllegalArgumentException e) {
                             LOGGER.warn("Neplatné UUID v hráčských datech: {}", entry.getKey());
                         }
