@@ -82,7 +82,7 @@ public class LifeStealConfig {
 
         if (maxHearts < minHearts) {
             LOGGER.warn("Neplatná hodnota max_hearts: {} (musí být >= min_hearts: {}), používám výchozí: {}", maxHearts, minHearts, 20);
-            maxHearts = 20;
+            maxHearts = Math.max(20, minHearts);
             hasErrors = true;
         }
 
