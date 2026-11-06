@@ -37,7 +37,7 @@ public class PlayerDataManager {
     }
 
 public void load(MinecraftServer server) {
-        // Data uložíme do složky světa (world save folder)
+        // Data uložíme do adresáře se světem.
         try {
             this.dataPath = server.getWorldPath(LevelResource.ROOT).resolve("lifesteal").resolve("lifesteal_playerdata.json");
         } catch (Exception e) {
@@ -211,7 +211,7 @@ public void load(MinecraftServer server) {
             var attribute = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
             if (attribute != null) {
                 attribute.setBaseValue(maxHealth);
-                // Clamp current health to new max
+                // Omezíme aktuální zdraví podle nového maxima.
                 if (player.getHealth() > maxHealth) {
                     player.setHealth((float) maxHealth);
                 }

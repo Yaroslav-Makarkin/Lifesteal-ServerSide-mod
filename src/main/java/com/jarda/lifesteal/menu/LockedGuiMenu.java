@@ -16,9 +16,9 @@ import net.minecraft.world.entity.player.Player;
 import java.util.function.Consumer;
 
 /**
- * Základní třída pro zamčené GUI (chest-style), které ignoruje všechny typy kliknutí
- * kromě povolených callbacků na konkrétních slotech.
- * Zamyká i sloty hráče (inventář, hotbar, offhand).
+ * Základní třída pro zamčené GUI ve stylu truhly, která ignoruje všechny typy kliknutí
+ * kromě povolených obslužných funkcí na konkrétních slotech.
+ * Zamyká i sloty hráče (inventář, panel rychlého výběru a druhou ruku).
  */
 public abstract class LockedGuiMenu extends AbstractContainerMenu {
     private final ServerPlayer player;
@@ -48,8 +48,8 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
         }
 
         // Přidáme sloty inventáře hráče (zamčené)
-        // Hlavní inventář: 3 řádky x 9 = 27 slotů (indexy 9-35 v player inventory)
-        // Hotbar: 9 slotů (indexy 0-8 v player inventory)
+        // Hlavní inventář: 3 řádky x 9 = 27 slotů (indexy 9-35 v inventáři hráče)
+        // Panel rychlého výběru: 9 slotů (indexy 0-8 v inventáři hráče)
         Inventory playerInv = player.getInventory();
         
         // Hlavní inventář (3 řádky)
@@ -61,7 +61,7 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
             }
         }
         
-        // Hotbar
+        // Panel rychlého výběru
         for (int col = 0; col < 9; col++) {
             int playerInvIndex = col; // 0-8
             int slotIndex = containerSize + 27 + col;
@@ -80,30 +80,29 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
 
     @Override
     public void clicked(int slotIndex, int buttonNum, ContainerInput containerInput, Player player) {
-        // Allow left-click (PICKUP, button 0) on button slots (slots with callback) in the GUI container
-        // Block all other interactions (shift-click, drag, number keys, Q, double-click, right-click, etc.)
-        // Also block all interactions in player inventory slots
+        // Povolíme levý klik (PICKUP, tlačítko 0) na slotech s obslužnou funkcí v GUI.
+        // Ostatní interakce i kliknutí do inventáře hráče zablokujeme.
         
         int containerSize = this.container.getContainerSize();
         
-        // Only allow left-click on GUI slots that have a callback
+        // Povolíme pouze levý klik na slotech GUI s obslužnou funkcí.
         if (clickCallback != null 
                 && slotIndex >= 0 
                 && slotIndex < containerSize 
                 && containerInput == ContainerInput.PICKUP 
                 && buttonNum == 0) {
             
-            // Create a synthetic ClickContext for the callback
+            // Vytvoříme kontext kliknutí pro obslužnou funkci.
             ClickContext context = new ClickContext(slotIndex, net.minecraft.world.inventory.ClickAction.PRIMARY, this);
             clickCallback.accept(context);
             
-            // Resync client to prevent visual desync
+            // Znovu synchronizujeme stav s klientem.
             this.refreshAll();
             return;
         }
         
-        // Block all other clicks by not calling super.clicked()
-        // This prevents: shift-click, drag, number key swap, Q drop, double-click, right-click, etc.
+        // Ostatní kliknutí zablokujeme tím, že nezavoláme super.clicked().
+        // Tím zamezíme přesunu klávesou Shift, přetažení, výměně číselnou klávesou i vyhození.
     }
 
     /**
@@ -130,25 +129,25 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
     }
 
     public boolean clickMenu(ServerPlayer player, int slotId, int button, net.minecraft.world.inventory.ClickAction action) {
-        // Ignorujeme všechny typy kliknutí
+        // Ignorujeme všechny typy kliknutí.
         if (slotId < 0) {
             return false;
         }
         
-        // Zkontrolujeme, zda máme callback pro tento slot (pouze pro GUI sloty, ne player inventory)
+        // Ověříme, zda má tento slot obslužnou funkci; sloty inventáře hráče ji nemají.
         int containerSize = this.container.getContainerSize();
         if (clickCallback != null && slotId < containerSize) {
             ClickContext context = new ClickContext(slotId, action, this);
             clickCallback.accept(context);
         }
         
-        // Resync klienta aby nic neviděl jako posunuté
+        // Znovu synchronizujeme stav s klientem, aby se předměty nezobrazily na špatných místech.
         this.refreshAll();
         return true;
     }
 
     /**
-     * Kontext kliknutí pro callback.
+     * Kontext kliknutí pro obslužnou funkci.
      */
     public static class ClickContext {
         private final int slot;

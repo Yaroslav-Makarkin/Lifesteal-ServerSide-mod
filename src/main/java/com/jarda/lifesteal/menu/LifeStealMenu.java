@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Hlavní menu LifeSteal - info, shop (stone, dirt) a PvP kit tlačítko.
+ * Hlavní menu LifeSteal - informace, obchod (kámen, hlína) a tlačítko PvP sady.
  * Všechno zamčené - nelze manipulovat s žádnými sloty.
  */
 public class LifeStealMenu extends LockedGuiMenu {
@@ -37,19 +37,19 @@ public class LifeStealMenu extends LockedGuiMenu {
     private static final int ROWS = 3;
     private static final int SIZE = ROWS * 9;
 
-    // Row 0: Info slots
+    // Řada 0: informační sloty
     private static final int SLOT_HEARTS = 0;
     private static final int SLOT_KILLS = 1;
     private static final int SLOT_DEATHS = 2;
 
-    // Row 1: Shop slots (stone at 10, dirt at 11)
+    // Řada 1: obchodní sloty (kámen na 10, hlína na 11)
     private static final int SLOT_SHOP_STONE = 10;
     private static final int SLOT_SHOP_DIRT = 11;
 
-    // Row 2: Kit button slot
+    // Řada 2: tlačítko sady
     private static final int SLOT_KIT_BUTTON = 19;
 
-    // Header slots (filled with filler)
+    // Sloty záhlaví
     private static final int SLOT_HEADER_1 = 9;
     private static final int SLOT_HEADER_2 = 18;
 
@@ -80,16 +80,16 @@ public class LifeStealMenu extends LockedGuiMenu {
     }
 
     private void buildMenu() {
-        // Vyplníme všechno fillerem
+        // Vyplníme všechny sloty výplní
         fillAllWithFiller();
 
-        // Row 0: Info sekce
+        // Řada 0: informační část
         buildInfoSection();
 
-        // Row 1: Shop sekce
+        // Řada 1: obchodní část
         buildShopSection();
 
-        // Row 2: Kit button
+        // Řada 2: tlačítko sady
         buildKitSection();
 
         refreshAll();
@@ -127,13 +127,13 @@ public class LifeStealMenu extends LockedGuiMenu {
     }
 
     private void buildShopSection() {
-        // Hlavička shopu - slot 9
+        // Hlavička obchodu - slot 9
         ItemStack shopHeader = new ItemStack(Items.EMERALD);
         shopHeader.set(DataComponents.CUSTOM_NAME, Component.literal("SHOP").withStyle(ChatFormatting.GREEN));
         shopHeader.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Platba: Diamond Ore nebo Deepslate Diamond Ore").withStyle(ChatFormatting.GRAY))));
         setItem(SLOT_HEADER_1, shopHeader);
 
-        // Stone - slot 10
+        // Kámen - slot 10
         int stoneAmount = config.getShopStoneAmount();
         int stonePrice = config.getShopStonePrice();
         ItemStack stoneStack = new ItemStack(Items.STONE, stoneAmount);
@@ -143,7 +143,7 @@ public class LifeStealMenu extends LockedGuiMenu {
         )));
         setItem(SLOT_SHOP_STONE, stoneStack);
 
-        // Dirt - slot 11
+        // Hlína - slot 11
         int dirtAmount = config.getShopDirtAmount();
         int dirtPrice = config.getShopDirtPrice();
         ItemStack dirtStack = new ItemStack(Items.DIRT, dirtAmount);
@@ -155,13 +155,13 @@ public class LifeStealMenu extends LockedGuiMenu {
     }
 
     private void buildKitSection() {
-        // Hlavička kit - slot 18
+        // Hlavička sady - slot 18
         ItemStack kitHeader = new ItemStack(Items.NETHERITE_SWORD);
         kitHeader.set(DataComponents.CUSTOM_NAME, Component.literal("PVP KIT").withStyle(ChatFormatting.RED));
         kitHeader.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Kup si kompletní PvP kit").withStyle(ChatFormatting.GRAY))));
         setItem(SLOT_HEADER_2, kitHeader);
 
-        // Kit button - slot 19
+        // Tlačítko sady - slot 19
         int kitPrice = config.getKitPrice();
         ItemStack kitButton = new ItemStack(Items.NETHER_STAR);
         kitButton.set(DataComponents.CUSTOM_NAME, Component.literal("Koupit PvP Kit").withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -177,12 +177,12 @@ public class LifeStealMenu extends LockedGuiMenu {
     private void onClick(ClickContext context) {
         int slot = context.getSlot();
 
-        // Ignorujeme kliknutí na filler a hlavičky
+        // Ignorujeme kliknutí na výplň a hlavičky
         if (isFillerSlot(slot)) {
             return;
         }
 
-        // Shop sekce
+        // Obchodní část
         if (slot == SLOT_SHOP_STONE) {
             handleShopPurchase(Items.STONE, config.getShopStoneAmount(), config.getShopStonePrice(), "Kamení");
             return;
@@ -192,7 +192,7 @@ public class LifeStealMenu extends LockedGuiMenu {
             return;
         }
 
-        // Kit button
+        // Tlačítko sady
         if (slot == SLOT_KIT_BUTTON) {
             handleKitPurchase();
             return;
@@ -207,7 +207,7 @@ public class LifeStealMenu extends LockedGuiMenu {
     }
 
     private void handleShopPurchase(Item item, int amount, int price, String displayName) {
-        // Zkontrolujeme celkový počet diamond ore + deepslate diamond ore
+        // Zkontrolujeme celkový počet diamantové a břidlicové diamantové rudy
         int totalOre = countOre(player);
         
         if (totalOre < price) {
@@ -223,10 +223,10 @@ public class LifeStealMenu extends LockedGuiMenu {
             return;
         }
 
-        // Odebereme platbu (nejprve diamond ore, pak deepslate)
+        // Odebereme platbu (nejprve diamantovou rudu, potom břidlicovou)
         removeOre(player, price);
 
-        // Dáme item hráči
+        // Předáme předmět hráči
         ItemStack reward = new ItemStack(item, amount);
         player.getInventory().add(reward);
 
@@ -235,7 +235,7 @@ public class LifeStealMenu extends LockedGuiMenu {
     }
 
     private void handleKitPurchase() {
-        // Zkontrolujeme, zda hráč už kit má (inventář, zbroj, offhand)
+        // Zkontrolujeme, zda hráč už sadu má (inventář, zbroj, druhá ruka)
         if (hasKitItems(player)) {
             player.sendSystemMessage(Component.literal("Už máš PvP kit v inventáři, zbroji nebo offhandu!").withStyle(ChatFormatting.RED));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
@@ -251,7 +251,7 @@ public class LifeStealMenu extends LockedGuiMenu {
             return;
         }
 
-        // Zkontrolujeme volné místo - kit obsahuje 7 itemů (4 zbroj, 1 meč, 1 jablko, 1 perly stack)
+        // Zkontrolujeme volné místo - sada obsahuje 7 předmětů (4 části zbroje, meč, jablko a stoh perel)
         if (!hasFreeInventorySpace(null, 7)) {
             player.sendSystemMessage(Component.literal("Není volné místo v inventáři pro celý PvP kit! Potřebuješ 7 volných slotů.").withStyle(ChatFormatting.RED));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
@@ -261,7 +261,7 @@ public class LifeStealMenu extends LockedGuiMenu {
         // Odebereme platbu
         removeOre(player, kitPrice);
 
-        // Dáme kompletní kit
+        // Předáme kompletní sadu
         giveFullKit();
 
         player.sendSystemMessage(Component.literal("PvP kit koupen za " + kitPrice + "x Diamond Ore!").withStyle(ChatFormatting.GREEN));
@@ -358,7 +358,7 @@ public class LifeStealMenu extends LockedGuiMenu {
                 return true;
             }
         }
-        // Offhand (40)
+        // Druhá ruka (40)
         if (player.getOffhandItem() != null && KitFactory.isKitItem(player.getOffhandItem())) {
             return true;
         }
@@ -373,7 +373,7 @@ public class LifeStealMenu extends LockedGuiMenu {
                 count += stack.getCount();
             }
         }
-        // Také offhand
+        // Započítáme také druhou ruku
         ItemStack offhand = player.getOffhandItem();
         if (offhand.getItem() == Items.DIAMOND_ORE || offhand.getItem() == Items.DEEPSLATE_DIAMOND_ORE) {
             count += offhand.getCount();
@@ -384,7 +384,7 @@ public class LifeStealMenu extends LockedGuiMenu {
     private void removeOre(ServerPlayer player, int amount) {
         int remaining = amount;
         
-        // Nejprve diamond ore
+        // Nejprve diamantová ruda
         for (int i = 0; i < 36 && remaining > 0; i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (stack.getItem() == Items.DIAMOND_ORE) {
@@ -393,7 +393,7 @@ public class LifeStealMenu extends LockedGuiMenu {
                 remaining -= toRemove;
             }
         }
-        // Offhand diamond ore
+        // Diamantová ruda v druhé ruce
         ItemStack offhand = player.getOffhandItem();
         if (remaining > 0 && offhand.getItem() == Items.DIAMOND_ORE) {
             int toRemove = Math.min(offhand.getCount(), remaining);
@@ -401,7 +401,7 @@ public class LifeStealMenu extends LockedGuiMenu {
             remaining -= toRemove;
         }
 
-        // Pak deepslate diamond ore
+        // Poté břidlicová diamantová ruda
         for (int i = 0; i < 36 && remaining > 0; i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (stack.getItem() == Items.DEEPSLATE_DIAMOND_ORE) {
@@ -410,7 +410,7 @@ public class LifeStealMenu extends LockedGuiMenu {
                 remaining -= toRemove;
             }
         }
-        // Offhand deepslate
+        // Břidlicová diamantová ruda v druhé ruce
         offhand = player.getOffhandItem();
         if (remaining > 0 && offhand.getItem() == Items.DEEPSLATE_DIAMOND_ORE) {
             int toRemove = Math.min(offhand.getCount(), remaining);

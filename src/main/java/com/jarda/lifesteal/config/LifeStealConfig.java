@@ -28,13 +28,12 @@ public class LifeStealConfig {
     public int killAttributionWindowSeconds = 10;
     public boolean debugLogging = false;
 
-    // Heart item
+    // Předmět srdce
     public String heartItem = "minecraft:heart_of_the_sea";
 
-    // Phase 5
     public boolean loseHeartOnNonPlayerDeath = false;
 
-    // Phase R12 - Shop a Kit
+    // Nastavení obchodu a sady
     public int shopStoneAmount = 64;
     public int shopStonePrice = 1;
     public int shopDirtAmount = 64;
@@ -202,7 +201,6 @@ public class LifeStealConfig {
         }
     }
 
-    // Gettery
     public int getStartingHearts() { return startingHearts; }
     public int getMinHearts() { return minHearts; }
     public int getMaxHearts() { return maxHearts; }

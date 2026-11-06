@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Adapter pro Minecraft - převádí Minecraft DamageSource na čistou logiku DamageAttribution.
+ * Převodník z Minecraft DamageSource na čistou logiku DamageAttribution.
  */
 public class DamageTracker {
 
@@ -94,7 +94,7 @@ public class DamageTracker {
                     : DamageAttribution.DamageSourceType.EXPLOSION_PLAYER;
         }
 
-        // TNT
+        // Výbuch TNT.
         if (direct instanceof PrimedTnt) {
             return DamageAttribution.DamageSourceType.EXPLOSION_TNT;
         }

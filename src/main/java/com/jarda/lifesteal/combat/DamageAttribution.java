@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Čistá logika pro sledování posledního útočníka bez závislosti na Minecraft třídách.
- * Slouží pro unit testy.
+ * Slouží pro jednotkové testy.
  */
 public final class DamageAttribution {
 
@@ -53,7 +53,7 @@ public final class DamageAttribution {
      * Aktualizuje záznam o útoku, pokud útočník je hráč a není to oběť sama sebe.
      *
      * @param ctx kontext škody
-     * @param currentTick aktuální server tick
+     * @param currentTick aktuální tik serveru
      */
     public static void recordDamage(DamageContext ctx, long currentTick) {
         UUID attackerUuid = resolveAttacker(ctx);
@@ -69,9 +69,9 @@ public final class DamageAttribution {
      * Získá UUID posledního útočníka, pokud je stále v časovém okně.
      *
      * @param victimUuid UUID oběti
-     * @param currentTick aktuální server tick
-     * @param windowTicks velikost okna v tickách
-     * @return Optional s UUID útočníka, nebo empty
+     * @param currentTick aktuální tik serveru
+     * @param windowTicks velikost okna v ticích
+     * @return Optional s UUID útočníka, nebo prázdný výsledek
      */
     public static Optional<UUID> getLastAttacker(UUID victimUuid, long currentTick, long windowTicks) {
         Record record = records.get(victimUuid);
@@ -99,12 +99,12 @@ public final class DamageAttribution {
      * Vrací UUID hráče nebo null.
      */
     private static UUID resolveAttacker(DamageContext ctx) {
-        // Pravidlo 1: Přímý melee - causing entity
+        // Pravidlo 1: přímý úder zblízka – entita, která způsobila poškození.
         if (ctx.sourceType() == DamageSourceType.DIRECT_PLAYER && ctx.directAttacker() != null) {
             return ctx.directAttacker();
         }
 
-        // Pravidlo 2: Projektil - střelec (owner)
+        // Pravidlo 2: projektil – vlastník střelce.
         if ((ctx.sourceType() == DamageSourceType.PROJECTILE_ARROW
                 || ctx.sourceType() == DamageSourceType.PROJECTILE_TRIDENT
                 || ctx.sourceType() == DamageSourceType.PROJECTILE_OTHER)
@@ -112,12 +112,12 @@ public final class DamageAttribution {
             return ctx.projectileOwner();
         }
 
-        // Pravidlo 3: Exploze - TNT vlastník
+        // Pravidlo 3: výbuch TNT – vlastník TNT.
         if (ctx.sourceType() == DamageSourceType.EXPLOSION_TNT && ctx.explosionOwner() != null) {
             return ctx.explosionOwner();
         }
 
-        // Ostatní exploze: causing entity (pokud je hráč)
+        // Ostatní výbuchy: entita, která je způsobila, pokud jde o hráče.
         if (ctx.sourceType() == DamageSourceType.EXPLOSION_PLAYER && ctx.otherPlayerAttacker() != null) {
             return ctx.otherPlayerAttacker();
         }

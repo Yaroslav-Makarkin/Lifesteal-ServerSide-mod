@@ -24,8 +24,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Utility pro práci se srdci jako vanilla item s custom data komponentami.
- * Srdce je vanilla item (konfigurovatelné, default heart_of_the_sea) s markerem v CUSTOM_DATA.
+ * Pomocné metody pro srdce jako běžný předmět hry s vlastními komponentami.
+ * Srdce používá běžný předmět hry (výchozí heart_of_the_sea) a značku v CUSTOM_DATA.
  */
 public class HeartItemUtil {
 
@@ -116,7 +116,7 @@ public class HeartItemUtil {
     }
 
     /**
-     * Handler pro UseItemCallback - pravé kliknutí se srdcem.
+     * Obsluha UseItemCallback při použití srdce pravým tlačítkem.
      *
      * @param player hráč
      * @param hand   ruka (MAIN_HAND nebo OFF_HAND)

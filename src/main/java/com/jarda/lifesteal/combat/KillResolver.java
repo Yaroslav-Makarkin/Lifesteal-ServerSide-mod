@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Adapter pro Minecraft - převádí Minecraft DamageSource na čistou logiku KillAttribution.
+ * Převodník z Minecraft DamageSource na čistou logiku KillAttribution.
  */
 public class KillResolver {
 
@@ -53,7 +53,7 @@ public class KillResolver {
         net.minecraft.world.entity.Entity direct = source.getDirectEntity();
         net.minecraft.world.entity.Entity causing = source.getEntity();
 
-        // Kontrola přímého melee: direct entity JE hráč (melee útok)
+        // Přímý úder zblízka: bezprostřední útočník je hráč.
         if (direct instanceof net.minecraft.world.entity.player.Player) {
             return KillAttribution.AttackType.DIRECT_MELEE;
         }
@@ -72,7 +72,7 @@ public class KillResolver {
         if (direct instanceof net.minecraft.world.entity.item.PrimedTnt) {
             return KillAttribution.AttackType.EXPLOSION_TNT;
         }
-        // Ostatní exploze způsobené hráčem (causing = hráč, direct ≠ hráč)
+        // Ostatní výbuchy způsobené hráčem (původce je hráč, bezprostřední entita není hráč).
         if (causing instanceof net.minecraft.world.entity.player.Player) {
             return KillAttribution.AttackType.EXPLOSION_OTHER;
         }
@@ -101,7 +101,7 @@ public class KillResolver {
     private static UUID getExplosionOwner(DamageSource source) {
         net.minecraft.world.entity.Entity direct = source.getDirectEntity();
 
-        // TNT - majitel primed TNT
+        // Vlastník aktivované TNT.
         if (direct instanceof net.minecraft.world.entity.item.PrimedTnt tnt) {
             net.minecraft.world.entity.Entity owner = tnt.getOwner();
             if (owner instanceof net.minecraft.world.entity.player.Player player) {
@@ -109,7 +109,7 @@ public class KillResolver {
             }
         }
 
-        // Ostatní exploze - causing entity
+        // U ostatních výbuchů vrátíme hráče, který je způsobil.
         net.minecraft.world.entity.Entity causing = source.getEntity();
         if (causing instanceof net.minecraft.world.entity.player.Player player) {
             return player.getUUID();

@@ -5,12 +5,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.component.DataComponents;
 
 /**
- * Továrna na vytváření kit itemů.
+ * Pomocné metody pro rozpoznání předmětů PvP sady.
  */
 public class KitFactory {
     
     /**
-     * Zkontroluje, zda je item kit itemem.
+     * Zkontroluje, zda předmět patří do sady.
      */
     public static boolean isKitItem(ItemStack stack) {
         if (stack.isEmpty()) {

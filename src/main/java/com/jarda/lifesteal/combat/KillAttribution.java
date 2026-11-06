@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * Čistá logika pro přiřazení zabití bez závislosti na Minecraft třídách.
- * Slouží pro unit testy.
+ * Slouží pro jednotkové testy.
  */
 public final class KillAttribution {
 
@@ -32,10 +32,10 @@ public final class KillAttribution {
     public record AttackContext(
             AttackType type,
             UUID victimUuid,
-            UUID directAttacker,      // causing entity (melee)
-            UUID projectileOwner,     // owner of arrow/trident
-            UUID explosionOwner,      // owner of TNT
-            UUID lastAttacker,        // last attacker from damage tracker
+            UUID directAttacker,      // entita, která způsobila poškození zblízka
+            UUID projectileOwner,     // vlastník šípu nebo trojzubce
+            UUID explosionOwner,      // vlastník TNT
+            UUID lastAttacker,        // poslední útočník ze sledování poškození
             boolean lastAttackerInWindow
     ) {}
 
@@ -43,15 +43,15 @@ public final class KillAttribution {
      * Určuje vraha podle pravidel 1-6.
      *
      * Pravidla (v pořadí priority):
-     * 1. Přímý melee útok hráče
-     * 2. Projektil (šíp/trident) - vlastník střelce
+     * 1. Přímý úder hráče zblízka
+     * 2. Projektil (šíp nebo trojzubec) - jeho vlastník
      * 3. Exploze (TNT) - vlastník TNT
      * 4. Nepřímá smrt - poslední útočník v časovém okně
      * 5. Žádný hráč
      * 6. Sebevražda
      *
      * @param ctx kontext útoku
-     * @return Optional s UUID vraha, nebo empty
+     * @return Optional s UUID vraha, nebo prázdný výsledek
      */
     public static Optional<UUID> resolve(AttackContext ctx) {
         if (ctx.type() == AttackType.SUICIDE
@@ -64,13 +64,13 @@ public final class KillAttribution {
             return Optional.empty();
         }
 
-        // Pravidlo 1: Přímý melee
+        // Pravidlo 1: přímý úder zblízka.
         if (ctx.type() == AttackType.DIRECT_MELEE && ctx.directAttacker() != null
                 && !ctx.directAttacker().equals(ctx.victimUuid())) {
             return Optional.of(ctx.directAttacker());
         }
 
-        // Pravidlo 2: Projektil
+        // Pravidlo 2: projektil.
         if ((ctx.type() == AttackType.PROJECTILE_ARROW || ctx.type() == AttackType.PROJECTILE_TRIDENT
                 || ctx.type() == AttackType.PROJECTILE_OTHER)
                 && ctx.projectileOwner() != null
@@ -78,20 +78,20 @@ public final class KillAttribution {
             return Optional.of(ctx.projectileOwner());
         }
 
-        // Pravidlo 3: Exploze
+        // Pravidlo 3: výbuch.
         if ((ctx.type() == AttackType.EXPLOSION_TNT || ctx.type() == AttackType.EXPLOSION_OTHER)
                 && ctx.explosionOwner() != null
                 && !ctx.explosionOwner().equals(ctx.victimUuid())) {
             return Optional.of(ctx.explosionOwner());
         }
 
-        // Pravidlo 4: Nepřímá smrt - poslední útočník v okně
+        // Pravidlo 4: nepřímá smrt - poslední útočník v časovém okně.
         if (ctx.lastAttackerInWindow && ctx.lastAttacker() != null
                 && !ctx.lastAttacker().equals(ctx.victimUuid())) {
             return Optional.of(ctx.lastAttacker());
         }
 
-        // Pravidla 5 & 6: Žádný hráč nebo sebevražděná
+        // Pravidla 5 a 6: bez hráče nebo sebevražda.
         return Optional.empty();
     }
 }
