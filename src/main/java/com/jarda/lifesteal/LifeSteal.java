@@ -1,6 +1,7 @@
 package com.jarda.lifesteal;
 
 import com.jarda.lifesteal.combat.DamageTracker;
+import com.jarda.lifesteal.combat.DamageAttribution;
 import com.jarda.lifesteal.combat.KillResolver;
 import com.jarda.lifesteal.config.LifeStealConfig;
 import com.jarda.lifesteal.command.LifeStealCommands;
@@ -245,6 +246,7 @@ public class LifeSteal implements ModInitializer {
     }
 
     private void onServerStarted(MinecraftServer server) {
+        DamageAttribution.clearAllRecords();
         serverInstance = server;
         config = LifeStealConfig.load(server);
         playerDataManager = new PlayerDataManager(config);

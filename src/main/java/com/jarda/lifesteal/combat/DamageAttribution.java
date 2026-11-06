@@ -126,7 +126,7 @@ public final class DamageAttribution {
     /**
      * Vymaže všechny záznamy (pro testy).
      */
-    static void clearAllRecords() {
+    public static void clearAllRecords() {
         records.clear();
     }
 }
