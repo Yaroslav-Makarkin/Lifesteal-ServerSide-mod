@@ -58,6 +58,21 @@ class KillAttributionTest {
     }
 
     @Test
+    void testSuicideDoesNotFallBackToEarlierAttacker() {
+        KillAttribution.AttackContext ctx = new KillAttribution.AttackContext(
+                KillAttribution.AttackType.DIRECT_MELEE,
+                victim,
+                victim,
+                null,
+                null,
+                attacker1,
+                true
+        );
+
+        assertTrue(KillAttribution.resolve(ctx).isEmpty());
+    }
+
+    @Test
     void testRule2_ProjectileArrow() {
         KillAttribution.AttackContext ctx = new KillAttribution.AttackContext(
                 KillAttribution.AttackType.PROJECTILE_ARROW,

@@ -53,6 +53,15 @@ public final class KillAttribution {
      * @return Optional s UUID vraha, nebo empty
      */
     public static Optional<UUID> resolve(AttackContext ctx) {
+        if (ctx.type() == AttackType.SUICIDE
+                || ctx.type() == AttackType.DIRECT_MELEE && ctx.victimUuid().equals(ctx.directAttacker())
+                || (ctx.type() == AttackType.PROJECTILE_ARROW || ctx.type() == AttackType.PROJECTILE_TRIDENT)
+                    && ctx.victimUuid().equals(ctx.projectileOwner())
+                || (ctx.type() == AttackType.EXPLOSION_TNT || ctx.type() == AttackType.EXPLOSION_OTHER)
+                    && ctx.victimUuid().equals(ctx.explosionOwner())) {
+            return Optional.empty();
+        }
+
         // Pravidlo 1: Přímý melee
         if (ctx.type() == AttackType.DIRECT_MELEE && ctx.directAttacker() != null
                 && !ctx.directAttacker().equals(ctx.victimUuid())) {

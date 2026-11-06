@@ -145,13 +145,6 @@ public class LifeSteal implements ModInitializer {
                 
                 if (hasKiller) {
                     UUID killerUuid = killer.get();
-                    // Získáme data vraha
-                    PlayerDataManager.PlayerData killerData = playerDataManager.get(killerUuid);
-                    if (killerData == null) {
-                        DamageTracker.clearRecord(victim);
-                        return;
-                    }
-
                     // Oběť ztrácí srdce
                     int newVictimHearts = Math.max(minHearts, currentHearts - heartsLostPerDeath);
                     int actualLoss = currentHearts - newVictimHearts;
@@ -176,9 +169,8 @@ public class LifeSteal implements ModInitializer {
                             }
                         }
                         
-                        // Inkrementujeme kills
-                        playerDataManager.recordKill(killerUuid);
                     }
+                    playerDataManager.recordKill(killerUuid);
                     // Pokud byla oběť už na minHearts, nic se nestane (žádná ztráta, žádný item, žádný ban)
                 } else {
                     // Žádný vrah - loseHeartOnNonPlayerDeath

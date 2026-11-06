@@ -344,7 +344,7 @@ public class LifeStealMenu extends LockedGuiMenu {
 
     private boolean hasKitItems(ServerPlayer player) {
         // Hlavní inventář (0-35)
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+        for (int i = 0; i < 36; i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (KitFactory.isKitItem(stack)) {
                 return true;
@@ -366,7 +366,7 @@ public class LifeStealMenu extends LockedGuiMenu {
 
     private int countOre(ServerPlayer player) {
         int count = 0;
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+        for (int i = 0; i < 36; i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (stack.getItem() == Items.DIAMOND_ORE || stack.getItem() == Items.DEEPSLATE_DIAMOND_ORE) {
                 count += stack.getCount();
@@ -384,7 +384,7 @@ public class LifeStealMenu extends LockedGuiMenu {
         int remaining = amount;
         
         // Nejprve diamond ore
-        for (int i = 0; i < player.getInventory().getContainerSize() && remaining > 0; i++) {
+        for (int i = 0; i < 36 && remaining > 0; i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (stack.getItem() == Items.DIAMOND_ORE) {
                 int toRemove = Math.min(stack.getCount(), remaining);
@@ -401,7 +401,7 @@ public class LifeStealMenu extends LockedGuiMenu {
         }
 
         // Pak deepslate diamond ore
-        for (int i = 0; i < player.getInventory().getContainerSize() && remaining > 0; i++) {
+        for (int i = 0; i < 36 && remaining > 0; i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (stack.getItem() == Items.DEEPSLATE_DIAMOND_ORE) {
                 int toRemove = Math.min(stack.getCount(), remaining);
