@@ -216,7 +216,7 @@ public class LifeStealMenu extends LockedGuiMenu {
         }
 
         // Zkontrolujeme volné místo v inventáři PŘED odebráním platby
-        if (!hasFreeInventorySpace(item, amount)) {
+        if (!hasFreeInventorySpace(new ItemStack(item), amount)) {
             player.sendSystemMessage(Component.literal("§cNení volné místo v inventáři pro " + amount + "x " + displayName + "!"));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
             return;
@@ -418,14 +418,14 @@ public class LifeStealMenu extends LockedGuiMenu {
         }
     }
 
-    private boolean hasFreeInventorySpace(Item item, int amount) {
+    private boolean hasFreeInventorySpace(ItemStack requestedStack, int amount) {
         int capacity = 0;
-        int maxStackSize = item == null ? 1 : new ItemStack(item).getMaxStackSize();
+        int maxStackSize = requestedStack == null ? 1 : requestedStack.getMaxStackSize();
         for (int i = 0; i < 36; i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (stack.isEmpty()) {
                 capacity += maxStackSize;
-            } else if (item != null && stack.getItem() == item) {
+            } else if (requestedStack != null && ItemStack.isSameItemSameComponents(stack, requestedStack)) {
                 capacity += stack.getMaxStackSize() - stack.getCount();
             }
             if (capacity >= amount) return true;
