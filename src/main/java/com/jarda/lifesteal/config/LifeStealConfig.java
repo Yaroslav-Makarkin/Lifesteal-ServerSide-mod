@@ -174,7 +174,14 @@ public class LifeStealConfig {
         try {
             Files.createDirectories(configPath.getParent());
             String json = GSON.toJson(this);
-            Files.writeString(configPath, json);
+            Path tempPath = configPath.resolveSibling(configPath.getFileName() + ".tmp");
+            Files.writeString(tempPath, json);
+            try {
+                Files.move(tempPath, configPath, java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(tempPath, configPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             LOGGER.error("Nepodařilo se uložit konfiguraci: {}", e.getMessage());
         }
