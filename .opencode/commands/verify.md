@@ -1,7 +1,7 @@
 ---
 description: Independent check that the requirements are really in the code and wired in (default list: REQUIREMENTS.md)
 agent: verifier
-subtask: true
+subagent: true
 ---
 
 Verify the requirements below against the code in this repository. Read the code yourself, trust nothing else.

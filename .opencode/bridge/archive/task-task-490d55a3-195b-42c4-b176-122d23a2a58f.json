@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "bridgeId": "bridge-bce92fce-d95c-4557-b033-c9ca55580fe8",
+  "taskId": "task-490d55a3-195b-42c4-b176-122d23a2a58f",
+  "submittedAt": "2026-11-16T18:41:29.432Z",
+  "source": "chatgpt",
+  "payload": {
+    "objective": "R14 Compliance Audit: Search for Component.translatable usage with mod-owned keys across the LifeSteal codebase. Verify all player-facing messages use Component.literal per R14 requirement. Identify any violations and document findings.",
+    "requirements": [
+      "R14"
+    ],
+    "risk": "LOW",
+    "context": {},
+    "constraints": [
+      "No gameplay changes without approval",
+      "No destructive git operations",
+      "Preserve existing user modifications"
+    ],
+    "approvalRequired": []
+  },
+  "metadata": {
+    "priority": "normal",
+    "timeoutMinutes": 60
+  }
+}

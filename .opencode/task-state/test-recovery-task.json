@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "taskId": "test-recovery-task-123",
+  "objective": "Test crash recovery scenario",
+  "phase": 2,
+  "totalPhases": 3,
+  "taskSpec": {
+    "primaryType": "bug-fix",
+    "secondaryTypes": [],
+    "requirementIds": ["R4"],
+    "risk": "LOW"
+  },
+  "phasePlan": {
+    "phases": [
+      { "id": "phase-1", "name": "Reproduce bug", "scope": ["src/main/java/.../HeartMath.java"], "requirements": ["R4"], "acceptance": "Bug reproduced", "verification": "Test fails" },
+      { "id": "phase-2", "name": "Fix bug", "scope": ["src/main/java/.../HeartMath.java"], "requirements": ["R4"], "acceptance": "Bug fixed", "verification": "Test passes" },
+      { "id": "phase-3", "name": "Verify", "scope": [], "requirements": ["R4"], "acceptance": "All tests pass", "verification": "Full test suite passes" }
+    ],
+    "acceptanceCriteria": ["Bug fixed and verified"],
+    "verificationPlan": { "compile": ".\\gradlew.bat compileJava", "tests": ".\\gradlew.bat test", "verify": "/verify R4", "manual": [] },
+    "risks": [],
+    "approvalGates": []
+  },
+  "phases": [
+    {
+      "id": "phase-1",
+      "name": "Reproduce bug",
+      "status": "VERIFIED",
+      "scope": ["src/main/java/com/jarda/lifesteal/combat/HeartMath.java"],
+      "requirements": ["R4"],
+      "acceptance": "Bug reproduced",
+      "evidence": ["HeartMathTest.java:42 - failing test shows off-by-one"],
+      "subagentSessionId": "ses_abc123",
+      "commandsRun": [".\\gradlew.bat test --tests HeartMathTest"],
+      "completedAt": "2026-11-16T20:00:00Z",
+      "verificationResult": { "verdict": "PASS", "details": "Test fails as expected" }
+    },
+    {
+      "id": "phase-2",
+      "name": "Fix bug",
+      "status": "IN_PROGRESS",
+      "scope": ["src/main/java/com/jarda/lifesteal/combat/HeartMath.java"],
+      "requirements": ["R4"],
+      "acceptance": "Bug fixed",
+      "evidence": [],
+      "subagentSessionId": "ses_def456",
+      "commandsRun": [],
+      "startedAt": "2026-11-16T20:05:00Z"
+    },
+    {
+      "id": "phase-3",
+      "name": "Verify",
+      "status": "PENDING",
+      "scope": [],
+      "requirements": ["R4"],
+      "acceptance": "All tests pass",
+      "evidence": [],
+      "subagentSessionId": null,
+      "commandsRun": [],
+      "startedAt": null
+    }
+  ],
+  "blockers": [],
+  "approvals": [],
+  "repairAttempts": { "phase-2": 1 },
+  "createdAt": "2026-11-16T19:55:00Z",
+  "updatedAt": "2026-11-16T20:05:00Z",
+  "lastCheckpoint": "2026-11-16T20:05:00Z",
+  "checkpointReason": "phase_start"
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "bridgeId": "bridge-bce92fce-d95c-4557-b033-c9ca55580fe8",
+  "taskId": "task-490d55a3-195b-42c4-b176-122d23a2a58f",
+  "completedAt": "2026-11-16T18:43:52.594Z",
+  "source": "opencode",
+  "status": "COMPLETED",
+  "result": {
+    "verdict": "PASS",
+    "phasesCompleted": 1,
+    "phasesTotal": 1,
+    "evidence": [
+      "No Component.translatable usage found in LifeSteal mod source (src/main/java/com/jarda/lifesteal/)",
+      "All player-facing messages use Component.literal (verified in 6 source files: CombatTagManager, LifeStealCommands, HeartItemUtil, LifeStealMenu, MenuNavigation, ShopMenu)",
+      "Test files also use Component.literal (verified in test files)",
+      "Test-gate deterministic check for translatable passes (blocks on any mod-owned translatable usage)",
+      "R14 requirement satisfied: No mod-owned Component.translatable keys used"
+    ],
+    "changedFiles": [],
+    "approvals": [],
+    "blockers": []
+  }
+}

@@ -16,4 +16,8 @@ public final class HeartMath {
     public static int remove(int hearts, int amount, int minHearts, int maxHearts) {
         return clamp((long) hearts - amount, minHearts, maxHearts);
     }
+
+    public static int rewardForPlayerKill(int victimHearts, int minHearts, int rewardValue) {
+        return victimHearts <= minHearts ? 0 : Math.max(0, rewardValue);
+    }
 }

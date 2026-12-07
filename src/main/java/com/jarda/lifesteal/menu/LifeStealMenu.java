@@ -1,8 +1,12 @@
 package com.jarda.lifesteal.menu;
 
 import com.jarda.lifesteal.LifeSteal;
+import com.jarda.lifesteal.config.CustomItemConfig;
+import com.jarda.lifesteal.config.CustomItemDefinition;
 import com.jarda.lifesteal.config.LifeStealConfig;
 import com.jarda.lifesteal.data.PlayerDataManager;
+import com.jarda.lifesteal.event.WeeklyEvent;
+import com.jarda.lifesteal.event.WeeklyEventManager;
 import com.jarda.lifesteal.item.HeartItemUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -11,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.MenuType;
@@ -18,6 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -38,20 +44,17 @@ public class LifeStealMenu extends LockedGuiMenu {
     private static final int SIZE = ROWS * 9;
 
     // Řada 0: informační sloty
-    private static final int SLOT_HEARTS = 0;
-    private static final int SLOT_KILLS = 1;
-    private static final int SLOT_DEATHS = 2;
+    private static final int SLOT_HEARTS = 2;
+    private static final int SLOT_KILLS = 4;
+    private static final int SLOT_DEATHS = 6;
 
-    // Řada 1: obchodní sloty (kámen na 10, hlína na 11)
-    private static final int SLOT_SHOP_STONE = 10;
-    private static final int SLOT_SHOP_DIRT = 11;
+    // Řada 0: aktivní event (levé horní rohu)
+    private static final int SLOT_EVENT_INFO = 0;
+
+    private static final int SLOT_SHOP_BUTTON = 13;
 
     // Řada 2: tlačítko sady
-    private static final int SLOT_KIT_BUTTON = 19;
-
-    // Sloty záhlaví
-    private static final int SLOT_HEADER_1 = 9;
-    private static final int SLOT_HEADER_2 = 18;
+    private static final int SLOT_KIT_BUTTON = 22;
 
     private final ServerPlayer player;
     private final PlayerDataManager dataManager;
@@ -83,21 +86,34 @@ public class LifeStealMenu extends LockedGuiMenu {
         // Vyplníme všechny sloty výplní
         fillAllWithFiller();
 
-        // Řada 0: informační část
+        // Řada 0: informace o hráči
         buildInfoSection();
 
-        // Řada 1: obchodní část
+        // Řada 0: aktivní event
+        buildEventSection();
+
+        // Řada 1: navigace do obchodu
         buildShopSection();
 
-        // Řada 2: tlačítko sady
+        // Řada 2: nákupní akce
         buildKitSection();
 
         refreshAll();
     }
 
     private void fillAllWithFiller() {
-        ItemStack filler = new ItemStack(Items.GLASS_PANE);
+        CustomItemConfig itemConfig = LifeSteal.getCustomItemConfig();
+        Optional<CustomItemDefinition> fillerDef = itemConfig != null ? itemConfig.getItem("gui_filler") : Optional.empty();
+        
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace("black_stained_glass_pane"));
+        ItemStack filler = new ItemStack(item != null ? item : Items.GLASS_PANE);
         filler.set(DataComponents.CUSTOM_NAME, Component.literal(" "));
+        
+        int fillerCmd = 1012;
+        if (fillerDef.isPresent()) {
+            fillerCmd = fillerDef.get().customModelData();
+        }
+        filler.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) fillerCmd), List.of(), List.of(), List.of()));
         for (int i = 0; i < SIZE; i++) {
             setItem(i, filler);
         }
@@ -107,70 +123,198 @@ public class LifeStealMenu extends LockedGuiMenu {
         PlayerDataManager.PlayerData data = dataManager.get(player.getUUID());
         if (data == null) return;
 
-        // Srdce - slot 0
+        CustomItemConfig itemConfig = LifeSteal.getCustomItemConfig();
+        
+        // Srdce - slot 2
+        Optional<CustomItemDefinition> heartsDef = itemConfig != null ? itemConfig.getItem("gui_hearts") : Optional.empty();
         ItemStack heartsStack = new ItemStack(Items.REDSTONE);
-        heartsStack.set(DataComponents.CUSTOM_NAME, Component.literal("Srdce: " + data.hearts).withStyle(ChatFormatting.RED));
-        heartsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Tvůj aktuální počet srdcí").withStyle(ChatFormatting.GRAY))));
+        String heartsName = "Srdce: " + data.hearts;
+        String heartsLore = "Tvůj aktuální počet srdcí";
+        int heartsCmd = 1016;
+        if (heartsDef.isPresent()) {
+            CustomItemDefinition def = heartsDef.get();
+            heartsName = def.displayName().replace("{value}", String.valueOf(data.hearts));
+            heartsLore = def.lore().isEmpty() ? "Tvůj aktuální počet srdcí" : def.lore().get(0);
+            heartsCmd = def.customModelData();
+        }
+        heartsStack.set(DataComponents.CUSTOM_NAME, Component.literal(heartsName).withStyle(ChatFormatting.RED));
+        heartsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal(heartsLore).withStyle(ChatFormatting.GRAY))));
+        heartsStack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) heartsCmd), List.of(), List.of(), List.of()));
         setItem(SLOT_HEARTS, heartsStack);
 
-        // Zabití - slot 1
+        // Zabití - slot 4
+        Optional<CustomItemDefinition> killsDef = itemConfig != null ? itemConfig.getItem("gui_kills") : Optional.empty();
         ItemStack killsStack = new ItemStack(Items.DIAMOND_SWORD);
-        killsStack.set(DataComponents.CUSTOM_NAME, Component.literal("Zabití: " + data.kills).withStyle(ChatFormatting.GREEN));
-        killsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Počet zabitých hráčů").withStyle(ChatFormatting.GRAY))));
+        String killsName = "Zabití: " + data.kills;
+        String killsLore = "Počet zabitých hráčů";
+        int killsCmd = 1014;
+        if (killsDef.isPresent()) {
+            CustomItemDefinition def = killsDef.get();
+            killsName = def.displayName().replace("{value}", String.valueOf(data.kills));
+            killsLore = def.lore().isEmpty() ? "Počet zabitých hráčů" : def.lore().get(0);
+            killsCmd = def.customModelData();
+        }
+        killsStack.set(DataComponents.CUSTOM_NAME, Component.literal(killsName).withStyle(ChatFormatting.GREEN));
+        killsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal(killsLore).withStyle(ChatFormatting.GRAY))));
+        killsStack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) killsCmd), List.of(), List.of(), List.of()));
         setItem(SLOT_KILLS, killsStack);
 
-        // Smrti - slot 2
-        ItemStack deathsStack = new ItemStack(Items.SKELETON_SKULL);
-        deathsStack.set(DataComponents.CUSTOM_NAME, Component.literal("Smrti: " + data.deaths).withStyle(ChatFormatting.RED));
-        deathsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Počet smrtí").withStyle(ChatFormatting.GRAY))));
+        // Smrti - slot 6 - BONE with CMD 1015 (matches resource pack)
+        Optional<CustomItemDefinition> deathsDef = itemConfig != null ? itemConfig.getItem("gui_deaths") : Optional.empty();
+        ItemStack deathsStack = new ItemStack(Items.BONE);
+        String deathsName = "Smrti: " + data.deaths;
+        String deathsLore = "Počet smrtí";
+        int deathsCmd = 1015;
+        if (deathsDef.isPresent()) {
+            CustomItemDefinition def = deathsDef.get();
+            deathsName = def.displayName().replace("{value}", String.valueOf(data.deaths));
+            deathsLore = def.lore().isEmpty() ? "Počet smrtí" : def.lore().get(0);
+            deathsCmd = def.customModelData();
+        }
+        deathsStack.set(DataComponents.CUSTOM_NAME, Component.literal(deathsName).withStyle(ChatFormatting.RED));
+        deathsStack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal(deathsLore).withStyle(ChatFormatting.GRAY))));
+        deathsStack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) deathsCmd), List.of(), List.of(), List.of()));
         setItem(SLOT_DEATHS, deathsStack);
     }
 
+    private void buildEventSection() {
+        WeeklyEventManager eventManager = LifeSteal.getWeeklyEventManager();
+        if (eventManager == null) return;
+
+        Optional<WeeklyEventManager.ActiveEvent> activeEvent = eventManager.getActiveEvent();
+        if (activeEvent.isEmpty()) {
+            // No active event - slot remains filler
+            return;
+        }
+
+        WeeklyEventManager.ActiveEvent event = activeEvent.get();
+        WeeklyEvent weeklyEvent = event.getEvent();
+        
+        long currentTick = player.level().getServer().getTickCount();
+        long remainingTicks = event.getRemainingTicks(currentTick);
+        long durationTicks = event.getDurationTicks();
+
+        // Format remaining time
+        String timeStr;
+        if (durationTicks <= 0) {
+            timeStr = "Neomezeno";
+        } else if (remainingTicks <= 0) {
+            timeStr = "Vypršelo";
+        } else {
+            long remainingSeconds = remainingTicks / 20;
+            long hours = remainingSeconds / 3600;
+            long minutes = (remainingSeconds % 3600) / 60;
+            long seconds = remainingSeconds % 60;
+            if (hours > 0) {
+                timeStr = hours + "h " + minutes + "m";
+            } else if (minutes > 0) {
+                timeStr = minutes + "m " + seconds + "s";
+            } else {
+                timeStr = seconds + "s";
+            }
+        }
+
+        CustomItemConfig itemConfig = LifeSteal.getCustomItemConfig();
+        Optional<CustomItemDefinition> eventDef = itemConfig != null ? itemConfig.getItem("gui_event") : Optional.empty();
+        
+        // Use a clock/item frame as default icon for events
+        ItemStack eventStack = new ItemStack(Items.CLOCK);
+        String eventName = "§6" + weeklyEvent.getDisplayName();
+        List<String> eventLore = List.of(
+                "§7" + weeklyEvent.getDescription(),
+                "§eZbývá: §a" + timeStr);
+        int eventCmd = 1017; // Default custom model data for event
+
+        if (eventDef.isPresent()) {
+            CustomItemDefinition def = eventDef.get();
+            eventName = "§6" + def.displayName().replace("{name}", weeklyEvent.getDisplayName());
+            // Lore is rendered one Component per line. The previous code joined the
+            // configured lines with "\n" into a single Component, so a multi-line
+            // event entry did not render as separate lines.
+            if (!def.lore().isEmpty()) {
+                eventLore = LoreText.substituteAll(def.lore(), LoreText.values(
+                        "name", weeklyEvent.getDisplayName(),
+                        "description", weeklyEvent.getDescription(),
+                        "time", timeStr));
+            }
+            eventCmd = def.customModelData();
+            // Try to get item from custom item definition if specified
+            if (!def.baseItem().isEmpty()) {
+                Optional<Item> itemOpt = def.getBaseItem();
+                if (itemOpt.isPresent()) {
+                    eventStack = new ItemStack(itemOpt.get());
+                }
+            }
+        }
+
+        eventStack.set(DataComponents.CUSTOM_NAME, Component.literal(eventName).withStyle(ChatFormatting.GOLD));
+        eventStack.set(DataComponents.LORE, new ItemLore(eventLore.stream()
+                .map(line -> (Component) Component.literal(line).withStyle(ChatFormatting.GRAY))
+                .toList()));
+        eventStack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) eventCmd), List.of(), List.of(), List.of()));
+        setItem(SLOT_EVENT_INFO, eventStack);
+    }
+
     private void buildShopSection() {
-        // Hlavička obchodu - slot 9
-        ItemStack shopHeader = new ItemStack(Items.EMERALD);
-        shopHeader.set(DataComponents.CUSTOM_NAME, Component.literal("SHOP").withStyle(ChatFormatting.GREEN));
-        shopHeader.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Platba: Diamond Ore nebo Deepslate Diamond Ore").withStyle(ChatFormatting.GRAY))));
-        setItem(SLOT_HEADER_1, shopHeader);
-
-        // Kámen - slot 10
-        int stoneAmount = config.getShopStoneAmount();
-        int stonePrice = config.getShopStonePrice();
-        ItemStack stoneStack = new ItemStack(Items.STONE, stoneAmount);
-        stoneStack.set(DataComponents.CUSTOM_NAME, Component.literal("Kamení (" + stoneAmount + "x)").withStyle(ChatFormatting.WHITE));
-        stoneStack.set(DataComponents.LORE, new ItemLore(List.of(
-            Component.literal("Cena: " + stonePrice + "x Diamond Ore / Deepslate Diamond Ore").withStyle(ChatFormatting.GRAY)
-        )));
-        setItem(SLOT_SHOP_STONE, stoneStack);
-
-        // Hlína - slot 11
-        int dirtAmount = config.getShopDirtAmount();
-        int dirtPrice = config.getShopDirtPrice();
-        ItemStack dirtStack = new ItemStack(Items.DIRT, dirtAmount);
-        dirtStack.set(DataComponents.CUSTOM_NAME, Component.literal("Země (" + dirtAmount + "x)").withStyle(ChatFormatting.GOLD));
-        dirtStack.set(DataComponents.LORE, new ItemLore(List.of(
-            Component.literal("Cena: " + dirtPrice + "x Diamond Ore / Deepslate Diamond Ore").withStyle(ChatFormatting.GRAY)
-        )));
-        setItem(SLOT_SHOP_DIRT, dirtStack);
+        CustomItemConfig itemConfig = LifeSteal.getCustomItemConfig();
+        Optional<CustomItemDefinition> shopDef = itemConfig != null ? itemConfig.getItem("gui_shop") : Optional.empty();
+        
+        ItemStack shopButton = new ItemStack(Items.EMERALD);
+        String shopName = "Obchod";
+        List<String> shopLore = List.of(
+            "Kámen: " + config.getShopStoneAmount() + " za " + config.getShopStonePrice() + " rudy",
+            "Hlína: " + config.getShopDirtAmount() + " za " + config.getShopDirtPrice() + " rudy",
+            "Levým kliknutím otevřeš obchod"
+        );
+        int shopCmd = 1010;
+        
+        if (shopDef.isPresent()) {
+            CustomItemDefinition def = shopDef.get();
+            shopName = def.displayName();
+            shopLore = LoreText.substituteAll(def.lore(), LoreText.values(
+                    "stone_amount", String.valueOf(config.getShopStoneAmount()),
+                    "stone_price", String.valueOf(config.getShopStonePrice()),
+                    "dirt_amount", String.valueOf(config.getShopDirtAmount()),
+                    "dirt_price", String.valueOf(config.getShopDirtPrice())));
+            shopCmd = def.customModelData();
+        }
+        
+        shopButton.set(DataComponents.CUSTOM_NAME, Component.literal(shopName).withStyle(ChatFormatting.GREEN));
+        shopButton.set(DataComponents.LORE, new ItemLore(shopLore.stream()
+                .map(line -> (Component) Component.literal(line).withStyle(ChatFormatting.GRAY))
+                .toList()));
+        shopButton.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) shopCmd), List.of(), List.of(), List.of()));
+        setItem(SLOT_SHOP_BUTTON, shopButton);
     }
 
     private void buildKitSection() {
-        // Hlavička sady - slot 18
-        ItemStack kitHeader = new ItemStack(Items.NETHERITE_SWORD);
-        kitHeader.set(DataComponents.CUSTOM_NAME, Component.literal("PVP KIT").withStyle(ChatFormatting.RED));
-        kitHeader.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Kup si kompletní PvP kit").withStyle(ChatFormatting.GRAY))));
-        setItem(SLOT_HEADER_2, kitHeader);
-
-        // Tlačítko sady - slot 19
+        CustomItemConfig itemConfig = LifeSteal.getCustomItemConfig();
+        Optional<CustomItemDefinition> kitDef = itemConfig != null ? itemConfig.getItem("gui_kit") : Optional.empty();
+        
         int kitPrice = config.getKitPrice();
         ItemStack kitButton = new ItemStack(Items.NETHER_STAR);
-        kitButton.set(DataComponents.CUSTOM_NAME, Component.literal("Koupit PvP Kit").withStyle(ChatFormatting.LIGHT_PURPLE));
-        kitButton.set(DataComponents.LORE, new ItemLore(List.of(
-            Component.literal("Obsah: železná zbroj, diamantový meč,").withStyle(ChatFormatting.GRAY),
-            Component.literal("1x zlaté jablko, 2x ender perla").withStyle(ChatFormatting.GRAY),
-            Component.literal("Vše s Curse of Vanishing + enchanty").withStyle(ChatFormatting.GRAY),
-            Component.literal("Cena: " + kitPrice + "x Diamond Ore / Deepslate Diamond Ore").withStyle(ChatFormatting.GRAY)
-        )));
+        String kitName = "Koupit PvP Kit";
+        List<String> kitLore = List.of(
+            "Obsah: železná zbroj, diamantový meč,",
+            "1x zlaté jablko, 2x ender perla",
+            "Vše s Curse of Vanishing + enchanty",
+            "Cena: " + kitPrice + "x Diamond Ore / Deepslate Diamond Ore"
+        );
+        int kitCmd = 1011;
+        
+        if (kitDef.isPresent()) {
+            CustomItemDefinition def = kitDef.get();
+            kitName = def.displayName();
+            kitLore = LoreText.substituteAll(def.lore(),
+                    LoreText.values("kit_price", String.valueOf(kitPrice)));
+            kitCmd = def.customModelData();
+        }
+        
+        kitButton.set(DataComponents.CUSTOM_NAME, Component.literal(kitName).withStyle(ChatFormatting.LIGHT_PURPLE));
+        kitButton.set(DataComponents.LORE, new ItemLore(kitLore.stream()
+                .map(line -> (Component) Component.literal(line).withStyle(ChatFormatting.GRAY))
+                .toList()));
+        kitButton.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) kitCmd), List.of(), List.of(), List.of()));
         setItem(SLOT_KIT_BUTTON, kitButton);
     }
 
@@ -182,13 +326,8 @@ public class LifeStealMenu extends LockedGuiMenu {
             return;
         }
 
-        // Obchodní část
-        if (slot == SLOT_SHOP_STONE) {
-            handleShopPurchase(Items.STONE, config.getShopStoneAmount(), config.getShopStonePrice(), "Kamení");
-            return;
-        }
-        if (slot == SLOT_SHOP_DIRT) {
-            handleShopPurchase(Items.DIRT, config.getShopDirtAmount(), config.getShopDirtPrice(), "Země");
+        if (slot == SLOT_SHOP_BUTTON) {
+            MenuNavigation.openShop(player);
             return;
         }
 
@@ -201,37 +340,8 @@ public class LifeStealMenu extends LockedGuiMenu {
 
     private boolean isFillerSlot(int slot) {
         return slot != SLOT_HEARTS && slot != SLOT_KILLS && slot != SLOT_DEATHS &&
-               slot != SLOT_SHOP_STONE && slot != SLOT_SHOP_DIRT &&
-               slot != SLOT_KIT_BUTTON &&
-               slot != SLOT_HEADER_1 && slot != SLOT_HEADER_2;
-    }
-
-    private void handleShopPurchase(Item item, int amount, int price, String displayName) {
-        // Zkontrolujeme celkový počet diamantové a břidlicové diamantové rudy
-        int totalOre = countOre(player);
-        
-        if (totalOre < price) {
-            player.sendSystemMessage(Component.literal("Nedostatek Diamond Ore! Potřebuješ: " + price + "x, máš: " + totalOre + "x").withStyle(ChatFormatting.RED));
-            player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
-            return;
-        }
-
-        // Zkontrolujeme volné místo v inventáři PŘED odebráním platby
-        if (!hasFreeInventorySpace(new ItemStack(item), amount)) {
-            player.sendSystemMessage(Component.literal("Není volné místo v inventáři pro " + amount + "x " + displayName + "!").withStyle(ChatFormatting.RED));
-            player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
-            return;
-        }
-
-        // Odebereme platbu (nejprve diamantovou rudu, potom břidlicovou)
-        removeOre(player, price);
-
-        // Předáme předmět hráči
-        ItemStack reward = new ItemStack(item, amount);
-        player.getInventory().add(reward);
-
-        player.sendSystemMessage(Component.literal("Koupeno: " + amount + "x " + displayName + " za " + price + "x Diamond Ore").withStyle(ChatFormatting.GREEN));
-        player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
+               slot != SLOT_SHOP_BUTTON &&
+               slot != SLOT_KIT_BUTTON;
     }
 
     private void handleKitPurchase() {
@@ -243,52 +353,28 @@ public class LifeStealMenu extends LockedGuiMenu {
         }
 
         int kitPrice = config.getKitPrice();
-        int totalOre = countOre(player);
-
-        if (totalOre < kitPrice) {
-            player.sendSystemMessage(Component.literal("Nedostatek Diamond Ore! Potřebuješ: " + kitPrice + "x, máš: " + totalOre + "x").withStyle(ChatFormatting.RED));
+        List<ItemStack> kit = List.of(
+                createEnchantedArmor(Items.IRON_BOOTS, "Kit Boots", "Iron boots with Protection I"),
+                createEnchantedArmor(Items.IRON_LEGGINGS, "Kit Leggings", "Iron leggings with Protection I"),
+                createEnchantedArmor(Items.IRON_CHESTPLATE, "Kit Chestplate", "Iron chestplate with Protection I"),
+                createEnchantedArmor(Items.IRON_HELMET, "Kit Helmet", "Iron helmet with Protection I"),
+                createEnchantedSword(Items.DIAMOND_SWORD, "Kit Sword", "Diamond sword with Sharpness I"),
+                createKitItem(new ItemStack(Items.GOLDEN_APPLE), "Golden Apple", "Curse of Vanishing"),
+                createKitItem(new ItemStack(Items.ENDER_PEARL, 2), "Ender Pearls", "2x Curse of Vanishing"));
+        ItemStack[] storage = new ItemStack[36];
+        for (int i = 0; i < storage.length; i++) storage[i] = player.getInventory().getItem(i);
+        PurchasePlan plan = PurchasePlan.create(storage, player.getOffhandItem(), kitPrice, kit);
+        if (plan == null) {
+            String message = countOre(player) < kitPrice
+                    ? "Not enough Diamond Ore. Required: " + kitPrice + ", available: " + countOre(player)
+                    : "Your inventory has no room for the complete PvP kit.";
+            player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.RED));
             player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
             return;
         }
-
-        // Zkontrolujeme volné místo - sada obsahuje 7 předmětů (4 části zbroje, meč, jablko a stoh perel)
-        if (!hasFreeInventorySpace(null, 7)) {
-            player.sendSystemMessage(Component.literal("Není volné místo v inventáři pro celý PvP kit! Potřebuješ 7 volných slotů.").withStyle(ChatFormatting.RED));
-            player.playSound(net.minecraft.sounds.SoundEvents.VILLAGER_NO, 1.0f, 1.0f);
-            return;
-        }
-
-        // Odebereme platbu
-        removeOre(player, kitPrice);
-
-        // Předáme kompletní sadu
-        giveFullKit();
-
-        player.sendSystemMessage(Component.literal("PvP kit koupen za " + kitPrice + "x Diamond Ore!").withStyle(ChatFormatting.GREEN));
+        plan.apply(player.getInventory());
+        player.sendSystemMessage(Component.literal("PvP kit purchased for " + kitPrice + " ore.").withStyle(ChatFormatting.GREEN));
         player.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.0f, 1.0f);
-    }
-
-    private void giveFullKit() {
-        // Železná helma s Protection I + Curse of Vanishing
-        giveKitItem(createEnchantedArmor(Items.IRON_HELMET, "Kit Helma", "Železná helma s Protection I"));
-
-        // Železný plášť s Protection I + Curse of Vanishing
-        giveKitItem(createEnchantedArmor(Items.IRON_CHESTPLATE, "Kit Plášť", "Železný plášť s Protection I"));
-
-        // Železné nohavice s Protection I + Curse of Vanishing
-        giveKitItem(createEnchantedArmor(Items.IRON_LEGGINGS, "Kit Nohavice", "Železné nohavice s Protection I"));
-
-        // Železné boty s Protection I + Curse of Vanishing
-        giveKitItem(createEnchantedArmor(Items.IRON_BOOTS, "Kit Boty", "Železné boty s Protection I"));
-
-        // Diamantový meč s Sharpness I + Curse of Vanishing
-        giveKitItem(createEnchantedSword(Items.DIAMOND_SWORD, "Kit Meč", "Diamantový meč s Sharpness I"));
-
-        // 1x Zlaté jablko s Curse of Vanishing
-        giveKitItem(createKitItem(new ItemStack(Items.GOLDEN_APPLE, 1), "Zlaté jablko", "S Curse of Vanishing"));
-
-        // 2x Ender perla s Curse of Vanishing
-        giveKitItem(createKitItem(new ItemStack(Items.ENDER_PEARL, 2), "Ender Perly", "2x s Curse of Vanishing"));
     }
 
     private ItemStack createEnchantedArmor(Item armorItem, String name, String lore) {
@@ -336,13 +422,6 @@ public class LifeStealMenu extends LockedGuiMenu {
         EnchantmentHelper.updateEnchantments(stack, mutable -> mutable.upgrade(holder.get(), level));
     }
 
-    private void giveKitItem(ItemStack stack) {
-        if (!player.getInventory().add(stack)) {
-            // Toto by nemělo nastat, protože kontrolujeme místo předem
-            player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
-        }
-    }
-
     private boolean hasKitItems(ServerPlayer player) {
         // Hlavní inventář (0-35)
         for (int i = 0; i < 36; i++) {
@@ -381,60 +460,4 @@ public class LifeStealMenu extends LockedGuiMenu {
         return count;
     }
 
-    private void removeOre(ServerPlayer player, int amount) {
-        int remaining = amount;
-        
-        // Nejprve diamantová ruda
-        for (int i = 0; i < 36 && remaining > 0; i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack.getItem() == Items.DIAMOND_ORE) {
-                int toRemove = Math.min(stack.getCount(), remaining);
-                stack.shrink(toRemove);
-                remaining -= toRemove;
-            }
-        }
-        // Diamantová ruda v druhé ruce
-        ItemStack offhand = player.getOffhandItem();
-        if (remaining > 0 && offhand.getItem() == Items.DIAMOND_ORE) {
-            int toRemove = Math.min(offhand.getCount(), remaining);
-            offhand.shrink(toRemove);
-            remaining -= toRemove;
-        }
-
-        // Poté břidlicová diamantová ruda
-        for (int i = 0; i < 36 && remaining > 0; i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack.getItem() == Items.DEEPSLATE_DIAMOND_ORE) {
-                int toRemove = Math.min(stack.getCount(), remaining);
-                stack.shrink(toRemove);
-                remaining -= toRemove;
-            }
-        }
-        // Břidlicová diamantová ruda v druhé ruce
-        offhand = player.getOffhandItem();
-        if (remaining > 0 && offhand.getItem() == Items.DEEPSLATE_DIAMOND_ORE) {
-            int toRemove = Math.min(offhand.getCount(), remaining);
-            offhand.shrink(toRemove);
-            remaining -= toRemove;
-        }
-    }
-
-    private boolean hasFreeInventorySpace(ItemStack requestedStack, int amount) {
-        int capacity = 0;
-        int maxStackSize = requestedStack == null ? 1 : requestedStack.getMaxStackSize();
-        for (int i = 0; i < 36; i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (stack.isEmpty()) {
-                capacity += maxStackSize;
-            } else if (requestedStack != null && ItemStack.isSameItemSameComponents(stack, requestedStack)) {
-                capacity += stack.getMaxStackSize() - stack.getCount();
-            }
-            if (capacity >= amount) return true;
-        }
-        ItemStack offhand = player.getOffhandItem();
-        if (requestedStack != null && ItemStack.isSameItemSameComponents(offhand, requestedStack)) {
-            capacity += offhand.getMaxStackSize() - offhand.getCount();
-        }
-        return capacity >= amount;
-    }
 }

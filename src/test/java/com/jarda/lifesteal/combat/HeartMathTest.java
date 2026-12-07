@@ -21,4 +21,11 @@ class HeartMathTest {
         assertEquals(40, HeartMath.clamp(50, 30, 40));
         assertEquals(512, HeartMath.MAX_SUPPORTED_HEARTS);
     }
+
+    @Test
+    void configuredKillRewardIsIndependentOfActualHeartLossExceptAtMinimum() {
+        assertEquals(1, HeartMath.rewardForPlayerKill(10, 1, 1));
+        assertEquals(0, HeartMath.rewardForPlayerKill(1, 1, 1));
+        assertEquals(0, HeartMath.rewardForPlayerKill(10, 1, 0));
+    }
 }

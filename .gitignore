@@ -2,3 +2,10 @@
 build/
 run/
 bin/
+
+# Generated / third-party artifacts (agent + tooling output)
+chatgpt-mcp-bridge/node_modules/
+logs/
+test_output.txt
+graphify-out/
+

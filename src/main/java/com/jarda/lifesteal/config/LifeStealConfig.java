@@ -30,8 +30,15 @@ public class LifeStealConfig {
 
     // Předmět srdce
     public String heartItem = "minecraft:heart_of_the_sea";
+    // CustomModelData srdce (0 = žádné)
+    public int heartCustomModelData = 1009;
 
     public boolean loseHeartOnNonPlayerDeath = false;
+
+    // Flag Rush event — start a cíl se volí dynamicky při spuštění události
+    // (vyvážení vzdáleností hráčů, cíl ~1500 bloků náhodným směrem).
+    // Základní předmět vlajky (namespace:path)
+    public String flagRushFlagItem = "minecraft:white_banner";
 
     // Nastavení obchodu a sady
     public int shopStoneAmount = 64;
@@ -201,6 +208,16 @@ public class LifeStealConfig {
         }
     }
 
+    // Public for testing
+    public void setConfigPathForTesting(Path path) {
+        this.configPath = path;
+    }
+
+    // Public for testing
+    public void validateAndFixForTesting() {
+        validateAndFix();
+    }
+
     public int getStartingHearts() { return startingHearts; }
     public int getMinHearts() { return minHearts; }
     public int getMaxHearts() { return maxHearts; }
@@ -209,6 +226,9 @@ public class LifeStealConfig {
     public int getKillAttributionWindowSeconds() { return killAttributionWindowSeconds; }
     public boolean isDebugLogging() { return debugLogging; }
     public String getHeartItem() { return heartItem; }
+
+    /** CustomModelData srdce; 0 nebo záporná hodnota znamená "bez model dat". */
+    public int getHeartCustomModelData() { return heartCustomModelData > 0 ? heartCustomModelData : 0; }
     public boolean isLoseHeartOnNonPlayerDeath() { return loseHeartOnNonPlayerDeath; }
     public int getShopStoneAmount() { return shopStoneAmount; }
     public int getShopStonePrice() { return shopStonePrice; }

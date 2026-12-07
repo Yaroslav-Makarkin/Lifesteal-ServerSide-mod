@@ -1,0 +1,28 @@
+# Main agent: planning and final decisions
+model = "gpt-6-luna"
+model_reasoning_effort = "high"
+
+[agents]
+enabled = true
+
+# Only one worker at a time to control token usage
+max_concurrent_threads_per_session = 1
+
+# Default model for delegated agents
+default_subagent_model = "gpt-5.6-terra"
+default_subagent_reasoning_effort = "low"
+
+[mcp_servers.mcdev]
+command = "node"
+args = ["C:/tools/mcdev-mcp/dist/index.js"]
+enabled = true
+enabled_tools = ["mc_version", "mc_get_class", "mc_get_method"]
+
+[mcp_servers.mcdev.tools.mc_version]
+approval_mode = "approve"
+
+[mcp_servers.mcdev.tools.mc_get_method]
+approval_mode = "approve"
+
+[mcp_servers.mcdev.tools.mc_get_class]
+approval_mode = "approve"

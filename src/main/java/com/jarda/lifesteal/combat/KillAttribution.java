@@ -21,6 +21,8 @@ public final class KillAttribution {
         PROJECTILE_OTHER,
         EXPLOSION_TNT,
         EXPLOSION_OTHER,
+        INDIRECT_FIRE,
+        INDIRECT_FALL,
         INDIRECT,
         NONE,
         SUICIDE
@@ -85,8 +87,12 @@ public final class KillAttribution {
             return Optional.of(ctx.explosionOwner());
         }
 
-        // Pravidlo 4: nepřímá smrt - poslední útočník v časovém okně.
-        if (ctx.lastAttackerInWindow && ctx.lastAttacker() != null
+        // Only damage sources known to support delayed attribution may use the
+        // previous attacker. Generic sources include command/environmental deaths.
+        if ((ctx.type() == AttackType.INDIRECT_FIRE
+                || ctx.type() == AttackType.INDIRECT_FALL
+                || ctx.type() == AttackType.INDIRECT)
+                && ctx.lastAttackerInWindow && ctx.lastAttacker() != null
                 && !ctx.lastAttacker().equals(ctx.victimUuid())) {
             return Optional.of(ctx.lastAttacker());
         }

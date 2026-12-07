@@ -1,0 +1,148 @@
+{
+  "name": "lifesteal-prompt-assistant",
+  "version": "1.0.0",
+  "description": "ChatGPT Desktop plugin for LifeSteal Prompt Engine MCP Bridge. Enables task submission, status monitoring, result retrieval, and approval management for the LifeSteal Prompt Engine.",
+  "author": "LifeSteal Project",
+  "license": "MIT",
+  "homepage": "https://github.com/jarda/lifesteal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jarda/lifesteal.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "mcp": {
+    "stdio": {
+      "command": "node",
+      "args": ["dist/mcp-server.js"],
+      "cwd": "${workspaceFolder}"
+    },
+    "capabilities": {
+      "tools": {
+        "submit_task": {
+          "description": "Submit a new task to the LifeSteal Prompt Engine for execution",
+          "inputSchema": {
+            "type": "object",
+            "required": ["objective", "requirements", "risk"],
+            "properties": {
+              "objective": {
+                "type": "string",
+                "description": "Short description of the task goal",
+                "minLength": 1
+              },
+              "requirements": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^R\\d+$"
+                },
+                "description": "Array of requirement IDs from REQUIREMENTS.md (e.g., ['R4', 'R5'])"
+              },
+              "risk": {
+                "type": "string",
+                "enum": ["LOW", "MEDIUM", "HIGH"],
+                "description": "Task risk level"
+              },
+              "context": {
+                "type": "object",
+                "properties": {
+                  "gitStatus": { "type": "string", "enum": ["clean", "dirty"] },
+                  "currentBranch": { "type": "string" },
+                  "relevantFiles": { "type": "array", "items": { "type": "string" } }
+                }
+              },
+              "constraints": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "approvalRequired": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": ["GAMEPLAY_CHANGE", "DESTRUCTIVE_GIT", "NEW_DEPENDENCY", "EXTERNAL_SERVICE", "GIT_COMMIT_PUSH", "FILE_DELETION", "FILE_MODIFICATION", "PHASE_TRANSITION", "SUBAGENT_SPAWN"]
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "get_task_status": {
+          "description": "Get real-time status of a running task",
+          "inputSchema": {
+            "type": "object",
+            "required": ["taskId"],
+            "properties": {
+              "taskId": {
+                "type": "string",
+                "pattern": "^task-[0-9a-f-]{36}$",
+                "description": "Task ID returned from submit_task"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "get_task_result": {
+          "description": "Get the final result of a completed task",
+          "inputSchema": {
+            "type": "object",
+            "required": ["taskId"],
+            "properties": {
+              "taskId": {
+                "type": "string",
+                "pattern": "^task-[0-9a-f-]{36}$",
+                "description": "Task ID returned from submit_task"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "approve_action": {
+          "description": "Approve or deny a pending action that requires user approval",
+          "inputSchema": {
+            "type": "object",
+            "required": ["taskId", "action", "category", "decision"],
+            "properties": {
+              "taskId": {
+                "type": "string",
+                "pattern": "^task-[0-9a-f-]{36}$",
+                "description": "Task ID returned from submit_task"
+              },
+              "action": {
+                "type": "string",
+                "description": "The action being approved (e.g., 'git commit')"
+              },
+              "category": {
+                "type": "string",
+                "enum": ["GAMEPLAY_CHANGE", "DESTRUCTIVE_GIT", "NEW_DEPENDENCY", "EXTERNAL_SERVICE", "GIT_COMMIT_PUSH", "FILE_DELETION", "FILE_MODIFICATION", "PHASE_TRANSITION", "SUBAGENT_SPAWN"]
+              },
+              "decision": {
+                "type": "string",
+                "enum": ["approve", "deny", "modify"],
+                "description": "Approval decision"
+              },
+              "scope": {
+                "type": "object",
+                "description": "Optional scope details for the approval"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/mcp-server.js",
+    "test": "jest",
+    "dev": "tsc --watch"
+  },
+  "keywords": [
+    "chatgpt",
+    "mcp",
+    "lifesteal",
+    "prompt-engine",
+    "bridge"
+  ]
+}

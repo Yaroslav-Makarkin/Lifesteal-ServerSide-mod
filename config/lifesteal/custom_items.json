@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "concentrated_lava_ball",
+      "base_item": "minecraft:magma_cream",
+      "display_name": "Koncentrovaná Lava Koule",
+      "lore": [
+        "Unikátní předmět z Lavového Rybaření"
+      ],
+      "custom_model_data": 1003,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "concentrated_lava_ball",
+      "max_stack_size": 64,
+      "resource_pack_model": "minecraft:item/concentrated_lava_ball",
+      "resource_pack_texture": "minecraft:item/concentrated_lava_ball"
+    },
+    {
+      "id": "firenegrit_ingot",
+      "base_item": "minecraft:netherite_ingot",
+      "display_name": "FireNegrit Zlato",
+      "lore": [
+        "Používá se k vylepšování zbroje"
+      ],
+      "custom_model_data": 1001,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "firenegrit_ingot",
+      "max_stack_size": 64,
+      "resource_pack_model": "minecraft:item/firenegrit_ingot",
+      "resource_pack_texture": "minecraft:item/firenegrit_ingot"
+    },
+    {
+      "id": "firenegrit_upgrade_smithing_template",
+      "base_item": "minecraft:netherite_upgrade_smithing_template",
+      "display_name": "FireNegrit Vylepšovací Šablona",
+      "lore": [
+        "Aplikuje FireNegrit vylepšení na netheritovou zbroj"
+      ],
+      "custom_model_data": 1002,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "firenegrit_upgrade_smithing_template",
+      "max_stack_size": 1,
+      "resource_pack_model": "minecraft:item/firenegrit_upgrade_smithing_template",
+      "resource_pack_texture": "minecraft:item/firenegrit_upgrade_smithing_template"
+    },
+    {
+      "id": "luck_of_the_lava_book",
+      "base_item": "minecraft:enchanted_book",
+      "display_name": "Kouzelná Kniha: Štěstí Lavy",
+      "lore": [
+        "Zvyšuje šanci na lepší loot při Lavovém Rybaření"
+      ],
+      "custom_model_data": 1008,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "luck_of_the_lava_book",
+      "max_stack_size": 1,
+      "resource_pack_model": "minecraft:item/luck_of_the_lava_book",
+      "resource_pack_texture": "minecraft:item/luck_of_the_lava_book"
+    },
+    {
+      "id": "firenegrit_helmet",
+      "base_item": "minecraft:netherite_helmet",
+      "display_name": "FireNegrit Helma",
+      "lore": [
+        "Chrání před lavou a hořlavinou"
+      ],
+      "custom_model_data": 1004,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "firenegrit_helmet",
+      "max_stack_size": 1,
+      "equipment_slot": "head",
+      "durability": 481,
+      "armor_attributes": {
+        "armor": 3,
+        "toughness": 3,
+        "knockback_resistance": 0.1
+      },
+      "resource_pack_model": "minecraft:item/firenegrit_helmet",
+      "resource_pack_texture": "minecraft:item/firenegrit_helmet",
+      "equipment_model": "just_smp:firenegrit"
+    },
+    {
+      "id": "firenegrit_chestplate",
+      "base_item": "minecraft:netherite_chestplate",
+      "display_name": "FireNegrit Plášť",
+      "lore": [
+        "Chrání před lavou a hořlavinou"
+      ],
+      "custom_model_data": 1005,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "firenegrit_chestplate",
+      "max_stack_size": 1,
+      "equipment_slot": "chest",
+      "durability": 592,
+      "armor_attributes": {
+        "armor": 8,
+        "toughness": 3,
+        "knockback_resistance": 0.1
+      },
+      "resource_pack_model": "minecraft:item/firenegrit_chestplate",
+      "resource_pack_texture": "minecraft:item/firenegrit_chestplate",
+      "equipment_model": "just_smp:firenegrit"
+    },
+    {
+      "id": "firenegrit_leggings",
+      "base_item": "minecraft:netherite_leggings",
+      "display_name": "FireNegrit Nohavice",
+      "lore": [
+        "Chrání před lavou a hořlavinou"
+      ],
+      "custom_model_data": 1006,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "firenegrit_leggings",
+      "max_stack_size": 1,
+      "equipment_slot": "legs",
+      "durability": 555,
+      "armor_attributes": {
+        "armor": 6,
+        "toughness": 3,
+        "knockback_resistance": 0.1
+      },
+      "resource_pack_model": "minecraft:item/firenegrit_leggings",
+      "resource_pack_texture": "minecraft:item/firenegrit_leggings",
+      "equipment_model": "just_smp:firenegrit"
+    },
+    {
+      "id": "reinforced_diamond_helmet",
+      "base_item": "minecraft:diamond_helmet",
+      "display_name": "Zesílená Diamantová Helma",
+      "lore": [
+        "Nedokončená zesílená diamantová zbroj",
+        "Při nošení tě upaluje",
+        "Vylepší na FireNegrit zbroj pomocí FireNegrit vylepšovací šablony a FireNegrit zlata"
+      ],
+      "custom_model_data": 1012,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "reinforced_diamond_helmet",
+      "max_stack_size": 1,
+      "equipment_slot": "head",
+      "durability": 363,
+      "armor_attributes": {
+        "armor": 4,
+        "toughness": 3,
+        "knockback_resistance": 0
+      },
+      "resource_pack_model": "minecraft:item/reinforced_diamond_helmet",
+      "resource_pack_texture": "minecraft:item/reinforced_diamond_helmet",
+      "equipment_model": "just_smp:reinforced_diamond"
+    },
+    {
+      "id": "reinforced_diamond_chestplate",
+      "base_item": "minecraft:diamond_chestplate",
+      "display_name": "Zesílený Diamantový Plášť",
+      "lore": [
+        "Nedokončená zesílená diamantová zbroj",
+        "Při nošení tě upaluje",
+        "Vylepší na FireNegrit zbroj pomocí FireNegrit vylepšovací šablony a FireNegrit zlata"
+      ],
+      "custom_model_data": 1013,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "reinforced_diamond_chestplate",
+      "max_stack_size": 1,
+      "equipment_slot": "chest",
+      "durability": 528,
+      "armor_attributes": {
+        "armor": 10,
+        "toughness": 3,
+        "knockback_resistance": 0
+      },
+      "resource_pack_model": "minecraft:item/reinforced_diamond_chestplate",
+      "resource_pack_texture": "minecraft:item/reinforced_diamond_chestplate",
+      "equipment_model": "just_smp:reinforced_diamond"
+    },
+    {
+      "id": "reinforced_diamond_leggings",
+      "base_item": "minecraft:diamond_leggings",
+      "display_name": "Zesílené Diamantové Nohavice",
+      "lore": [
+        "Nedokončená zesílená diamantová zbroj",
+        "Při nošení tě upaluje",
+        "Vylepší na FireNegrit zbroj pomocí FireNegrit vylepšovací šablony a FireNegrit zlata"
+      ],
+      "custom_model_data": 1014,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "reinforced_diamond_leggings",
+      "max_stack_size": 1,
+      "equipment_slot": "legs",
+      "durability": 495,
+      "armor_attributes": {
+        "armor": 7,
+        "toughness": 3,
+        "knockback_resistance": 0
+      },
+      "resource_pack_model": "minecraft:item/reinforced_diamond_leggings",
+      "resource_pack_texture": "minecraft:item/reinforced_diamond_leggings",
+      "equipment_model": "just_smp:reinforced_diamond"
+    },
+    {
+      "id": "reinforced_diamond_boots",
+      "base_item": "minecraft:diamond_boots",
+      "display_name": "Zesílené Diamantové Boty",
+      "lore": [
+        "Nedokončená zesílená diamantová zbroj",
+        "Při nošení tě upaluje",
+        "Vylepší na FireNegrit zbroj pomocí FireNegrit vylepšovací šablony a FireNegrit zlata"
+      ],
+      "custom_model_data": 1015,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "reinforced_diamond_boots",
+      "max_stack_size": 1,
+      "equipment_slot": "feet",
+      "durability": 429,
+      "armor_attributes": {
+        "armor": 4,
+        "toughness": 3,
+        "knockback_resistance": 0
+      },
+      "resource_pack_model": "minecraft:item/reinforced_diamond_boots",
+      "resource_pack_texture": "minecraft:item/reinforced_diamond_boots",
+      "equipment_model": "just_smp:reinforced_diamond"
+    },
+    {
+      "id": "firenegrit_boots",
+      "base_item": "minecraft:netherite_boots",
+      "display_name": "FireNegrit Boty",
+      "lore": [
+        "Chrání před lavou a hořlavinou"
+      ],
+      "custom_model_data": 1007,
+      "custom_data_key": "lava_fishing_item_type",
+      "custom_data_value": "firenegrit_boots",
+      "max_stack_size": 1,
+      "equipment_slot": "feet",
+      "durability": 481,
+      "armor_attributes": {
+        "armor": 3,
+        "toughness": 3,
+        "knockback_resistance": 0.1
+      },
+      "resource_pack_model": "minecraft:item/firenegrit_boots",
+      "resource_pack_texture": "minecraft:item/firenegrit_boots",
+      "equipment_model": "just_smp:firenegrit"
+    },
+    {
+      "id": "gui_hearts",
+      "base_item": "minecraft:redstone",
+      "display_name": "Srdce: {value}",
+      "lore": [
+        "Tvůj aktuální počet srdcí"
+      ],
+      "custom_model_data": 1016,
+      "custom_data_key": null,
+      "custom_data_value": null,
+      "max_stack_size": 64,
+      "resource_pack_model": "minecraft:item/gui_hearts",
+      "resource_pack_texture": "minecraft:item/gui_hearts",
+      "is_gui_item": true
+    },
+    {
+      "id": "gui_kills",
+      "base_item": "minecraft:diamond_sword",
+      "display_name": "Zabití: {value}",
+      "lore": [
+        "Počet zabitých hráčů"
+      ],
+      "custom_model_data": 1014,
+      "custom_data_key": null,
+      "custom_data_value": null,
+      "max_stack_size": 1,
+      "resource_pack_model": "minecraft:item/gui_kills",
+      "resource_pack_texture": "minecraft:item/gui_kills",
+      "is_gui_item": true
+    },
+    {
+      "id": "gui_deaths",
+      "base_item": "minecraft:bone",
+      "display_name": "Smrti: {value}",
+      "lore": [
+        "Počet smrtí"
+      ],
+      "custom_model_data": 1015,
+      "custom_data_key": null,
+      "custom_data_value": null,
+      "max_stack_size": 64,
+      "resource_pack_model": "minecraft:item/gui_deaths",
+      "resource_pack_texture": "minecraft:item/gui_deaths",
+      "is_gui_item": true
+    },
+    {
+      "id": "gui_shop",
+      "base_item": "minecraft:emerald",
+      "display_name": "Obchod",
+      "lore": [
+        "Kámen: {stone_amount} za {stone_price} rudy",
+        "Hlína: {dirt_amount} za {dirt_price} rudy",
+        "Levým kliknutím otevřeš obchod"
+      ],
+      "custom_model_data": 1010,
+      "custom_data_key": null,
+      "custom_data_value": null,
+      "max_stack_size": 64,
+      "resource_pack_model": "minecraft:item/shop_coin",
+      "resource_pack_texture": "minecraft:item/shop_coin",
+      "is_gui_item": true
+    },
+    {
+      "id": "gui_kit",
+      "base_item": "minecraft:nether_star",
+      "display_name": "Koupit PvP Kit",
+      "lore": [
+        "Obsah: železná zbroj, diamantový meč,",
+        "1x zlaté jablko, 2x ender perla",
+        "Vše s Curse of Vanishing + enchanty",
+        "Cena: {kit_price}x Diamond Ore / Deepslate Diamond Ore"
+      ],
+      "custom_model_data": 1011,
+      "custom_data_key": null,
+      "custom_data_value": null,
+      "max_stack_size": 1,
+      "resource_pack_model": "minecraft:item/armor_set_icon",
+      "resource_pack_texture": "minecraft:item/armor_set_icon",
+      "is_gui_item": true
+    },
+    {
+      "id": "gui_filler",
+      "base_item": "minecraft:black_stained_glass_pane",
+      "display_name": " ",
+      "lore": [],
+      "custom_model_data": 1012,
+      "custom_data_key": null,
+      "custom_data_value": null,
+      "max_stack_size": 64,
+      "resource_pack_model": "minecraft:item/gui_filler",
+      "resource_pack_texture": "minecraft:item/gui_filler",
+      "is_gui_item": true
+    },
+    {
+      "id": "gui_back",
+      "base_item": "minecraft:arrow",
+      "display_name": "Zpět do hlavního menu",
+      "lore": [
+        "Informace o hráči a PvP sada."
+      ],
+      "custom_model_data": 1013,
+      "custom_data_key": null,
+      "custom_data_value": null,
+      "max_stack_size": 64,
+      "resource_pack_model": "minecraft:item/gui_back",
+      "resource_pack_texture": "minecraft:item/gui_back",
+      "is_gui_item": true
+    }
+  ]
+}

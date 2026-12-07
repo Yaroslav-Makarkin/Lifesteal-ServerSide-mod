@@ -4,7 +4,16 @@
   "package": "com.jarda.lifesteal.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "AnvilMenuMixin"
+    "AnvilMenuMixin",
+    "FireNegritShieldMixin",
+    "FlagDropMixin",
+    "GhostEquipmentSyncMixin",
+    "GhostPairingDataMixin",
+    "HeartItemTransferMixin",
+    "HeartItemHopperMixin",
+    "LavaFishingHookMixin",
+    "SmithingMenuMixin",
+    "ServerPlayerListingAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

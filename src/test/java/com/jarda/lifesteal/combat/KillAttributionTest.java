@@ -263,6 +263,66 @@ class KillAttributionTest {
     }
 
     @Test
+    void genericCommandOrEnvironmentalDeathDoesNotUseStaleAttacker() {
+        KillAttribution.AttackContext ctx = new KillAttribution.AttackContext(
+                KillAttribution.AttackType.NONE,
+                victim,
+                null,
+                null,
+                null,
+                attacker1,
+                true
+        );
+
+        assertTrue(KillAttribution.resolve(ctx).isEmpty());
+    }
+
+    @Test
+    void delayedFireDamageUsesRecentAttacker() {
+        KillAttribution.AttackContext ctx = new KillAttribution.AttackContext(
+                KillAttribution.AttackType.INDIRECT_FIRE,
+                victim,
+                null,
+                null,
+                null,
+                attacker1,
+                true
+        );
+
+        assertEquals(Optional.of(attacker1), KillAttribution.resolve(ctx));
+    }
+
+    @Test
+    void delayedFallDamageUsesRecentAttacker() {
+        KillAttribution.AttackContext ctx = new KillAttribution.AttackContext(
+                KillAttribution.AttackType.INDIRECT_FALL,
+                victim,
+                null,
+                null,
+                null,
+                attacker1,
+                true
+        );
+
+        assertEquals(Optional.of(attacker1), KillAttribution.resolve(ctx));
+    }
+
+    @Test
+    void explicitSuicideNeverUsesStaleAttacker() {
+        KillAttribution.AttackContext ctx = new KillAttribution.AttackContext(
+                KillAttribution.AttackType.SUICIDE,
+                victim,
+                null,
+                null,
+                null,
+                attacker1,
+                true
+        );
+
+        assertTrue(KillAttribution.resolve(ctx).isEmpty());
+    }
+
+    @Test
     void testPriority_DirectOverProjectile() {
         // Direct melee should take precedence over projectile
         KillAttribution.AttackContext ctx = new KillAttribution.AttackContext(

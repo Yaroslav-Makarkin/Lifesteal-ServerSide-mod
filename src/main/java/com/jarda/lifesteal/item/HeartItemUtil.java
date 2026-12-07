@@ -16,12 +16,14 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.Items;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Pomocné metody pro srdce jako běžný předmět hry s vlastními komponentami.
@@ -31,6 +33,7 @@ public class HeartItemUtil {
 
     private static final String HEART_MARKER_KEY = "lifesteal_heart";
     private static final String HEART_VALUE_KEY = "heart_value";
+    private static final String REWARD_ID_KEY = "reward_id";
 
     private HeartItemUtil() {}
 
@@ -42,20 +45,30 @@ public class HeartItemUtil {
      * @return ItemStack s nastavenými datovými komponentami
      */
     public static ItemStack createHeart(LifeStealConfig config, int value) {
+        return createHeart(config, value, UUID.randomUUID());
+    }
+
+    public static ItemStack createHeart(LifeStealConfig config, int value, UUID rewardId) {
         Item heartItem = getHeartItem(config);
         ItemStack stack = new ItemStack(heartItem);
         
         CompoundTag tag = new CompoundTag();
         tag.putInt(HEART_VALUE_KEY, value);
         tag.putBoolean(HEART_MARKER_KEY, true);
+        if (rewardId != null) tag.putString(REWARD_ID_KEY, rewardId.toString());
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         
-        // CUSTOM_NAME: "Srdce" (barevné)
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Srdce").withStyle(ChatFormatting.LIGHT_PURPLE));
-        
+        // CUSTOM_NAME: "Srdce" (barevné, bez kurzívy)
+        stack.set(DataComponents.CUSTOM_NAME, CustomItemStyling.name("Srdce", ChatFormatting.LIGHT_PURPLE));
+
         // LORE: jeden český řádek
-        ItemLore lore = new ItemLore(List.of(Component.literal("Zvýší tvé maximum zdraví při použití").withStyle(ChatFormatting.GRAY)));
+        ItemLore lore = new ItemLore(List.of(CustomItemStyling.lore("Zvýší tvé maximum zdraví při použití")));
         stack.set(DataComponents.LORE, lore);
+
+        int heartModelData = config.getHeartCustomModelData();
+        if (heartModelData > 0) {
+            stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of((float) heartModelData), List.of(), List.of(), List.of()));
+        }
         
         return stack;
     }
@@ -77,8 +90,8 @@ public class HeartItemUtil {
         }
         
         Optional<Item> itemOpt = BuiltInRegistries.ITEM.getOptional(rl);
-        if (itemOpt.isEmpty()) {
-            LifeSteal.LOGGER.warn("Item '{}' neexistuje v registru, používám výchozí: minecraft:heart_of_the_sea", heartItemId);
+        if (itemOpt.isEmpty() || itemOpt.get() == Items.AIR) {
+            LifeSteal.LOGGER.warn("Item '{}' neexistuje nebo je vzduch, používám výchozí: minecraft:heart_of_the_sea", heartItemId);
             return Items.HEART_OF_THE_SEA;
         }
         
@@ -113,6 +126,30 @@ public class HeartItemUtil {
         }
         CompoundTag nbt = customData.copyTag();
         return nbt.getInt(HEART_VALUE_KEY).orElse(1);
+    }
+
+    public static boolean isHeartReward(ItemStack stack, UUID rewardId) {
+        return rewardId != null && rewardId.equals(getHeartItemId(stack));
+    }
+
+    public static UUID getHeartItemId(ItemStack stack) {
+        if (!isHeart(stack)) return null;
+        var customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData == null) return null;
+        String value = customData.copyTag().getStringOr(REWARD_ID_KEY, "");
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    public static void setHeartItemId(ItemStack stack, UUID itemId) {
+        CompoundTag tag = stack.get(DataComponents.CUSTOM_DATA) == null
+                ? new CompoundTag()
+                : stack.get(DataComponents.CUSTOM_DATA).copyTag();
+        tag.putString(REWARD_ID_KEY, itemId.toString());
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     /**
@@ -165,10 +202,29 @@ public class HeartItemUtil {
         int actualGain = newHearts - currentHearts;
         
         if (actualGain > 0) {
-            // Konzumujeme přesně 1 item ze stacku
-            stack.shrink(1);
-            
-            dataManager.setHearts(player.getUUID(), newHearts);
+            UUID itemId = getHeartItemId(stack);
+            boolean recoverBySlot = itemId == null;
+            if (itemId == null) {
+                itemId = UUID.randomUUID();
+            }
+            if (dataManager.isHeartItemConsumed(player.getUUID(), itemId)) {
+                consumeOneAndRetag(stack);
+                return InteractionResult.SUCCESS;
+            }
+            try {
+                int inventorySlot = hand == InteractionHand.OFF_HAND
+                        ? net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND
+                        : player.getInventory().getSelectedSlot();
+                if (!dataManager.consumeHeartItem(player.getUUID(), itemId, newHearts, inventorySlot, heartValue, recoverBySlot)) {
+                    consumeOneAndRetag(stack);
+                    return InteractionResult.SUCCESS;
+                }
+            } catch (IllegalStateException e) {
+                player.sendSystemMessage(Component.literal("Srdce nebylo spotřebováno, protože se hráčská data nepodařilo uložit.").withStyle(ChatFormatting.RED));
+                return InteractionResult.FAIL;
+            }
+            // Konzumujeme přesně 1 item ze stacku až po trvalém uložení změny.
+            consumeOneAndRetag(stack);
             dataManager.applyMaxHealth(player);
             
             player.sendSystemMessage(Component.literal("Přidáno " + actualGain + " srdce. Celkem: " + newHearts).withStyle(ChatFormatting.GREEN));
@@ -180,5 +236,10 @@ public class HeartItemUtil {
         }
 
         return InteractionResult.PASS;
+    }
+
+    private static void consumeOneAndRetag(ItemStack stack) {
+        stack.shrink(1);
+        if (!stack.isEmpty()) setHeartItemId(stack, UUID.randomUUID());
     }
 }

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "bridgeId": "bridge-28b79a62-3f46-4335-aea9-0608796a4e03",
+  "taskId": "task-5042b3bd-5165-494f-8d56-9330bbd9e672",
+  "submittedAt": "2026-11-16T17:35:09.648Z",
+  "source": "chatgpt",
+  "payload": {
+    "objective": "Test task",
+    "requirements": [
+      "R4"
+    ],
+    "risk": "LOW",
+    "context": {},
+    "constraints": [
+      "No gameplay changes without approval",
+      "No destructive git operations",
+      "Preserve existing user modifications"
+    ],
+    "approvalRequired": []
+  },
+  "metadata": {
+    "priority": "normal",
+    "timeoutMinutes": 60
+  }
+}

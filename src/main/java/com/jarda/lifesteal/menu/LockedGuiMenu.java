@@ -8,7 +8,6 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -35,16 +34,9 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
 
         // Přidáme sloty kontejneru (GUI)
         for (int i = 0; i < containerSize; i++) {
-            final int slotIndex = i;
-            this.addSlot(new LockedSlot(this.container, i, 0, 0) {
-                public boolean mayPickup(ServerPlayer player) {
-                    return false;
-                }
-                
-                public boolean mayPlace(ItemStack stack) {
-                    return false;
-                }
-            });
+            int row = i / 9;
+            int column = i % 9;
+            this.addSlot(new LockedSlot(this.container, i, containerSlotX(column), containerSlotY(row)));
         }
 
         // Přidáme sloty inventáře hráče (zamčené)
@@ -56,26 +48,42 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 int playerInvIndex = 9 + row * 9 + col; // 9-35
-                int slotIndex = containerSize + row * 9 + col;
-                this.addSlot(new LockedPlayerSlot(playerInv, playerInvIndex, 0, 0));
+                this.addSlot(new LockedPlayerSlot(playerInv, playerInvIndex, containerSlotX(col), playerInventoryY(rows, row)));
             }
         }
         
         // Panel rychlého výběru
         for (int col = 0; col < 9; col++) {
             int playerInvIndex = col; // 0-8
-            int slotIndex = containerSize + 27 + col;
-            this.addSlot(new LockedPlayerSlot(playerInv, playerInvIndex, 0, 0));
+            this.addSlot(new LockedPlayerSlot(playerInv, playerInvIndex, containerSlotX(col), hotbarY(rows)));
         }
         
     }
 
-    public boolean stillValid(ServerPlayer player) {
+    @Override
+    public boolean stillValid(Player player) {
         return true;
     }
 
-    public ItemStack quickMoveStack(ServerPlayer player, int index) {
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
         return ItemStack.EMPTY;
+    }
+
+    static int containerSlotX(int column) {
+        return 8 + column * 18;
+    }
+
+    static int containerSlotY(int row) {
+        return 18 + row * 18;
+    }
+
+    static int playerInventoryY(int rows, int row) {
+        return rows * 18 + 31 + row * 18;
+    }
+
+    static int hotbarY(int rows) {
+        return rows * 18 + 89;
     }
 
     @Override
@@ -169,36 +177,34 @@ public abstract class LockedGuiMenu extends AbstractContainerMenu {
         public boolean isShiftClick() { return false; } // QUICK_MOVE is handled separately and blocked
     }
 
-    /**
-     * Slot kontejneru, který nelze manipulovat.
-     */
     private static class LockedSlot extends Slot {
-        public LockedSlot(net.minecraft.world.Container container, int index, int x, int y) {
+        LockedSlot(Container container, int index, int x, int y) {
             super(container, index, x, y);
         }
-        
-        public boolean mayPickup(ServerPlayer player) {
+
+        @Override
+        public boolean mayPickup(Player player) {
             return false;
         }
-        
-        public boolean mayPlace(net.minecraft.world.item.ItemStack stack) {
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
             return false;
         }
     }
 
-    /**
-     * Slot inventáře hráče, který nelze manipulovat.
-     */
     private static class LockedPlayerSlot extends Slot {
-        public LockedPlayerSlot(Inventory inventory, int index, int x, int y) {
+        LockedPlayerSlot(Inventory inventory, int index, int x, int y) {
             super(inventory, index, x, y);
         }
-        
-        public boolean mayPickup(ServerPlayer player) {
+
+        @Override
+        public boolean mayPickup(Player player) {
             return false;
         }
-        
-        public boolean mayPlace(net.minecraft.world.item.ItemStack stack) {
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
             return false;
         }
     }

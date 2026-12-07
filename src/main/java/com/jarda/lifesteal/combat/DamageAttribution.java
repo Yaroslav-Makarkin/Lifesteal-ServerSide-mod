@@ -34,6 +34,8 @@ public final class DamageAttribution {
         PROJECTILE_OTHER,
         EXPLOSION_TNT,
         EXPLOSION_PLAYER,
+        INDIRECT_FIRE,
+        INDIRECT_FALL,
         OTHER
     }
 

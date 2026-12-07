@@ -1,0 +1,28 @@
+# graphify knowledge-graph exclusions for LifeSteal
+# Syntax: gitignore. Merged on top of .gitignore (can only exclude more).
+
+# graphify's own output (never re-index the graph into itself)
+/graphify-out/
+
+# Agent/IDE orchestration infrastructure (not mod source; also keeps the
+# 50 KB graphify SKILL.md and runtime bridge state out of the graph)
+/.opencode/
+/.agents/
+/.codex/
+/.continue/
+/.idea/
+/.bridge/
+
+# Unrelated side projects
+/chatgpt-mcp-bridge/
+/setup_agent.py
+
+# Logs and transient test output
+/logs/
+/test_output.txt
+
+# Generated / build outputs (also in .gitignore, belt-and-braces)
+/.gradle/
+/build/
+/run/
+/bin/

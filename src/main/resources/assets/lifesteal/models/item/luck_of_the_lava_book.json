@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "lifesteal:item/luck_of_the_lava_book"
+  }
+}
